@@ -195,8 +195,23 @@
   </div>
   <div class="stamp" id="mstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
+
+  <!-- Add Medicine Form -->
+  <div class="setup-card" style="margin-top:16px">
+    <h3>Add New Medicine</h3>
+    <label>Medicine Name</label>
+    <input id="medName" type="text" placeholder="e.g. Oxytetracycline">
+    <label>What is it for?"</label>
+    <input id="medUsedFor" type="text" placeholder="e.g. Mastitis treatment">
+    <button class="save" onclick="ui.addMedicine()">Save Medicine</button>
+    <div id="medMsg" style="margin-top:8px"></div>
+  </div>
+
+  <div class="stamp" id="mstamp"></div>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
   <div id="mrep"></div>
 </main>
+</div>
 </div>
 
 <script>
@@ -213,7 +228,7 @@ var F = {
   'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
   'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
-  'Medicine': [['medicine','Medicine name','txt'],['notes','What is it for','txt']],
+  
   'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num']],
   'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
 };
@@ -226,7 +241,7 @@ var NEED = {
   'Animal Purchase': ['animal'],
   'Animal Sale': ['animal', 'amount'],
   'Investment': [],
-  'Medicine': ['medicine'],
+  
   'New Customer': ['cname'],
   'New Animal': ['atag']
 };
@@ -1222,6 +1237,22 @@ var ui = {
       meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
     $('mrep').innerHTML = h;
     $('mstamp').textContent = ui.ageText();
+  },
+  addMedicine: function () {
+    var name = $('medName').value.trim();
+    var usedFor = $('medUsedFor').value.trim();
+    if (!name) { $('medMsg').textContent = 'Enter medicine name.'; return; }
+    var L = ui.effLists();
+    if (L.medicines.some(function (m) { return m.toLowerCase() === name.toLowerCase(); })) {
+      $('medMsg').textContent = 'This medicine already exists.';
+      return;
+    }
+    var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
+    Q.push({ id: uid(), kind: 'medicine', name: name, notes: usedFor, status: 'pending', sourceUrl: firstCfg.url });
+    $('medName').value = '';
+    $('medUsedFor').value = '';
+    $('medMsg').textContent = '';
+    ui.afterSave('Medicine "' + name + '" added.');
   },
   waSend: function () {
     var S = ST;
