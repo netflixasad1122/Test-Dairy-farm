@@ -103,6 +103,8 @@
     </div>
     <label>Your name (saved with every entry you make)</label>
     <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad">
+    <label>Spreadsheet ID (optional - to switch to a new year sheet)</label>
+    <input id="s_ssid" type="text" autocomplete="off" placeholder="Paste Spreadsheet ID to sync with another year">
     <button class="save" id="s_go">Save and connect</button>
     <div id="s_msg" style="margin-top:12px"></div>
   </div>
@@ -416,6 +418,7 @@ var ui = {
       $('s_url').value = CFG.url;
       $('s_key').value = CFG.key;
       $('s_name').value = CFG.name || '';
+      $('s_ssid').value = CFG.ssid || '';
     }
   },
   setStat: function () {
@@ -1597,7 +1600,8 @@ var ui = {
     var url = $('s_url').value.trim();
     var key = $('s_key').value.trim();
     var name = $('s_name').value.trim();
-        var ssid = '';
+    var ssidEl = $('s_ssid');
+    var ssid = ssidEl ? ssidEl.value.trim() : '';
     if (!url || !key || !name) { $('s_msg').textContent = 'Enter the link, key and your name.'; return; }
     if (url.indexOf('/exec') < 0) { $('s_msg').textContent = 'The link must end with /exec'; return; }
     CFG = { url: url, key: key, name: name, ssid: ssid || '' };
