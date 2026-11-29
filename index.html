@@ -258,7 +258,6 @@ var NEED = {
   'Animal Purchase': ['animal'],
   'Animal Sale': ['animal', 'amount'],
   'Investment': [],
-  'Medicine': ['medicine'],
   'New Customer': ['cname'],
   'New Animal': ['atag']
 };
@@ -497,6 +496,8 @@ var ui = {
       }
       if (x.kind === 'animal' && L.animals.indexOf(x.tag) < 0) L.animals.push(x.tag);
     });
+    L.customers.sort(natSort);
+    L.animals.sort(natSort);
     return L;
   },
   custs: function () {
@@ -606,26 +607,30 @@ var ui = {
       return;
     }
 
-    var html = '<div style="display:flex; align-items:center; margin-top:8px;">';
+    var html = '<input type="text" id="custSearch" placeholder="Search customers..." oninput="ui.filterCustomers()" style="margin-bottom:8px;">';
+    html += '<div id="custCheckList" style="max-height:200px; overflow-y:auto; border:1px solid #ccc; padding:5px;">';
+    html += '<div style="display:flex; align-items:center; margin-bottom:8px;">';
     html += '<button class="sel" onclick="ui.selectAllCustomers()">Select All</button>';
     html += ' <button class="sel" onclick="ui.deselectAllCustomers()">Clear All</button>';
     html += '</div>';
 
-    html += '<table style="width:100%; margin-top:8px;"><thead><tr>';
-    html += '<th style="width:40px"></th><th>Customer</th><th>Rate (Rs/L)</th>';
-    html += '</tr></thead><tbody>';
-
     customers.forEach(function (cust) {
       var isSelected = selectedCustomers.has(cust);
-      html += '<tr>';
-      html += '<td style="text-align:center;"><input type="checkbox" id="custSel_' + esc(cust).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleCustomerSelection(\'' + esc(cust).replace(/"/g, '&quot;') + '\')"></td>';
-      html += '<td>' + esc(cust) + '</td>';
-      html += '<td>' + (L.rates[cust] || '') + '</td>';
-      html += '</tr>';
+      html += '<div class="cust-item" data-name="' + esc(cust).toLowerCase() + '" style="display:flex; align-items:center; padding:4px 0;">';
+      html += '<input type="checkbox" id="custSel_' + esc(cust).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleCustomerSelection(\'' + esc(cust).replace(/"/g, '&quot;') + '\')">';
+      html += '<label for="custSel_' + esc(cust).replace(/"/g, '&quot;') + '" style="margin:0 0 0 8px;">' + esc(cust) + '</label>';
+      html += '</div>';
     });
-
-    html += '</tbody></table>';
+    html += '</div>';
     container.innerHTML = html;
+  },
+
+  filterCustomers: function() {
+    var query = $('custSearch').value.toLowerCase();
+    var items = document.querySelectorAll('.cust-item');
+    items.forEach(function(item) {
+      item.style.display = item.getAttribute('data-name').indexOf(query) > -1 ? 'flex' : 'none';
+    });
   },
 
   selectAllCustomers: function () {
@@ -962,11 +967,27 @@ var ui = {
     return null;
   },
   rows: function () {
-    var entries = (reportScope === 'all' && D && D.entries ? D.entries : []);
-    var synced = entries.map(ui.toObj);
+    var entries = (D && D.entries ? D.entries : []);
+
+    // Convert to objects, keeping the year if it exists as the 15th element
+    var synced = entries.map(function(a) {
+      var obj = { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13] };
+      if (a.length > 14) obj.year = a[14];
+      return obj;
+    });
+
+    // If reportScope is 'current', filter by active sheet's year if available
+    if (reportScope === 'current') {
+      var activeYear = (D.sheets && D.sheets.find(function(s){return s.active;}) || {}).year;
+      if (activeYear) {
+        synced = synced.filter(function(r) { return !r.year || r.year === activeYear; });
+      }
+    }
+
     var pending = Q.filter(function (x) { return x.status !== 'done' && ui.isEntry(x); }).map(ui.qObj);
     var overrideKeys = {};
     pending.forEach(function (p) { var k = ui.overrideKey(p); if (k) overrideKeys[k] = true; });
+
     var result = synced.filter(function (r) { var k = ui.overrideKey(r); return !k || !overrideKeys[k]; });
     return result.concat(pending);
   },
