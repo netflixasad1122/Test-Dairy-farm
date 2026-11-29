@@ -665,7 +665,7 @@ var ui = {
     var animals = L.animals.slice();
 
     if (selectedAnimals.size > 0) {
-      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedAnimals).join(', ');
+      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedAnimals).sort(natSort).join(', ');
     } else {
       listDiv.innerHTML = '';
     }
@@ -675,27 +675,31 @@ var ui = {
       return;
     }
 
-    var html = '<div style="display:flex; align-items:center; margin-top:8px;">';
+    var html = '<input type="text" id="animSearch" placeholder="Search animals..." oninput="ui.filterAnimals()" style="margin-bottom:8px;">';
+    html += '<div style="display:flex; align-items:center; margin-bottom:8px;">';
     html += '<button class="sel" onclick="ui.selectAllAnimals()">Select All</button>';
     html += ' <button class="sel" onclick="ui.deselectAllAnimals()">Clear All</button>';
     html += '</div>';
 
-    html += '<table style="width:100%; margin-top:8px;"><thead><tr>';
-    html += '<th style="width:40px"></th><th>Animal Tag</th><th>Kind</th>';
-    html += '</tr></thead><tbody>';
-
+    html += '<div id="animCheckList" style="max-height:200px; overflow-y:auto; border:1px solid #ccc; padding:5px;">';
     animals.forEach(function (animal) {
       var isSelected = selectedAnimals.has(animal);
       var kind = (L.animalKinds && L.animalKinds[animal]) || '';
-      html += '<tr>';
-      html += '<td style="text-align:center;"><input type="checkbox" id="animSel_' + esc(animal).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleAnimalSelection(\'' + esc(animal).replace(/"/g, '&quot;') + '\')"></td>';
-      html += '<td>' + esc(animal) + '</td>';
-      html += '<td>' + esc(kind) + '</td>';
-      html += '</tr>';
+      html += '<div class="anim-item" data-name="' + esc(animal).toLowerCase() + '" style="display:flex; align-items:center; padding:4px 0;">';
+      html += '<input type="checkbox" id="animSel_' + esc(animal).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleAnimalSelection(\'' + esc(animal).replace(/"/g, '&quot;') + '\')">';
+      html += '<label for="animSel_' + esc(animal).replace(/"/g, '&quot;') + '" style="margin:0 0 0 8px;">' + esc(animal) + ' (' + esc(kind) + ')</label>';
+      html += '</div>';
     });
-
-    html += '</tbody></table>';
+    html += '</div>';
     container.innerHTML = html;
+  },
+
+  filterAnimals: function() {
+    var query = $('animSearch').value.toLowerCase();
+    var items = document.querySelectorAll('.anim-item');
+    items.forEach(function(item) {
+      item.style.display = item.getAttribute('data-name').indexOf(query) > -1 ? 'flex' : 'none';
+    });
   },
 
   selectAllAnimals: function () {
@@ -1588,6 +1592,11 @@ var ui = {
   loadYears: function() {
     kvGet('deps').then(function(deps) {
       deps = deps || [];
+      // Auto-add current CFG if not present
+      if (CFG && !deps.some(function(d){ return d.url === CFG.url; })) {
+          deps.push({ year: "Current", url: CFG.url, key: CFG.key });
+          kvSet('deps', deps);
+      }
       var h = '<div class="cards">';
       deps.forEach(function(d, i) {
           var active = CFG && CFG.url === d.url;
