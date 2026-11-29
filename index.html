@@ -639,14 +639,32 @@ var ui = {
   },
 
   selectAllCustomers: function () {
-    var L = ui.effLists();
-    L.customers.forEach(function (c) { selectedCustomers.add(c); });
+    var items = document.querySelectorAll('.cust-item');
+    items.forEach(function (item) {
+      if (item.style.display !== 'none') {
+        var c = item.getAttribute('data-name');
+        // Find original casing
+        var L = ui.effLists();
+        L.customers.forEach(function(orig) {
+          if (orig.toLowerCase() === c) selectedCustomers.add(orig);
+        });
+      }
+    });
     ui.renderCustomerSelection();
     ui.renderBulkPanel();
   },
 
   deselectAllCustomers: function () {
-    selectedCustomers.clear();
+    var items = document.querySelectorAll('.cust-item');
+    items.forEach(function (item) {
+      if (item.style.display !== 'none') {
+        var c = item.getAttribute('data-name');
+        var L = ui.effLists();
+        L.customers.forEach(function(orig) {
+          if (orig.toLowerCase() === c) selectedCustomers.delete(orig);
+        });
+      }
+    });
     ui.renderCustomerSelection();
     ui.renderBulkPanel();
   },
@@ -703,14 +721,31 @@ var ui = {
   },
 
   selectAllAnimals: function () {
-    var L = ui.effLists();
-    L.animals.forEach(function (a) { selectedAnimals.add(a); });
+    var items = document.querySelectorAll('.anim-item');
+    items.forEach(function (item) {
+      if (item.style.display !== 'none') {
+        var a = item.getAttribute('data-name');
+        var L = ui.effLists();
+        L.animals.forEach(function(orig) {
+          if (orig.toLowerCase() === a) selectedAnimals.add(orig);
+        });
+      }
+    });
     ui.renderAnimalSelection();
     ui.renderBulkPanel();
   },
 
   deselectAllAnimals: function () {
-    selectedAnimals.clear();
+    var items = document.querySelectorAll('.anim-item');
+    items.forEach(function (item) {
+      if (item.style.display !== 'none') {
+        var a = item.getAttribute('data-name');
+        var L = ui.effLists();
+        L.animals.forEach(function(orig) {
+          if (orig.toLowerCase() === a) selectedAnimals.delete(orig);
+        });
+      }
+    });
     ui.renderAnimalSelection();
     ui.renderBulkPanel();
   },
@@ -1601,7 +1636,7 @@ var ui = {
       deps.forEach(function(d, i) {
           var active = CFG && CFG.url === d.url;
           h += '<div class="card" style="border-left: 4px solid '+(active ? '#1f6140' : '#ccc')+'">';
-          h += '<small>'+esc(d.year)+'</small><b>'+esc(d.url.split('/')[5].slice(0,10))+'...</b>';
+          h += '<small>'+esc(d.year)+'</small><b>'+esc(d.year)+'</b>';
           h += '<div style="margin-top:8px">';
           h += '<button class="sm '+(active?'on':'')+'" onclick="ui.switchDep('+i+')">'+(active?'Active':'Switch')+'</button>';
           h += '<button class="sm" style="color:#b33" onclick="ui.delDep('+i+')">Delete</button>';
