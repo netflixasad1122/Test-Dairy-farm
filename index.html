@@ -13,6 +13,7 @@
   header { background: #1f6140; color: #fff; padding: 12px 16px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
   header b { flex: 1; }
   #stat { font-size: 11px; font-weight: 500; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  #sheetSwitcher { font-size: 13px; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
   #gear { font-size: 20px; cursor: pointer; }
   .tabs { display: flex; background: #fff; border-bottom: 1px solid #cfdcd3; position: sticky; top: 48px; z-index: 9; }
   .tab { flex: 1; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; color: #567; cursor: pointer; }
@@ -30,6 +31,8 @@
   button.wa { width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: 12px; background: #25a244; color: #fff; }
   button.sm { padding: 6px 10px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
   button.refresh { background: #e8f0ec; border: 1px solid #b9c9bf; color: #1f6140; }
+  button.sel { padding: 10px 14px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
+  button.sel.on { background: #1f6140; color: #fff; border-color: #1f6140; }
   #msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 14px; }
   .ok { background: #d9f2e1; color: #14532d; }
   .err { background: #fadada; color: #b33; }
@@ -76,16 +79,12 @@
     .types { grid-template-columns: 1fr 1fr; }
   }
 </style>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  }
-</script>
 </head>
 <body>
 <header>
   <b>Dairy Farm</b>
   <span id="stat" onclick="ui.sync()">...</span>
+  <span id="sheetSwitcher" onclick="ui.showSheets()">Select Year</span>
   <span id="gear" onclick="ui.showSetup()">&#9881;</span>
 </header>
 
@@ -130,6 +129,19 @@
 
   <div id="bulkPanel">
     <h4 id="bulkTitle">Daily Bulk Entry</h4>
+
+    <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+      <label style="font-weight:600">Select Customers for Bulk Milk Sale</label>
+      <div id="selectedCustomersList" style="margin-top:8px; font-size:13px; color:#567;"></div>
+      <div id="customerSelectionContent" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+      <label style="font-weight:600">Select Animals for Bulk Milk Production</label>
+      <div id="selectedAnimalsList" style="margin-top:8px; font-size:13px; color:#567;"></div>
+      <div id="animalSelectionContent" style="margin-top:8px;"></div>
+    </div>
+
     <div id="bulkTable"></div>
     <div class="bulk-hint" id="bulkHint">Leave blank for animals/customers with no activity today.</div>
     <button class="save" id="bulkSave">Save All Entries</button>
@@ -141,6 +153,13 @@
 </main>
 
 <main id="pgRep" style="display:none">
+  <div style="margin-bottom:10px;">
+    <label style="font-weight:600">View data from:</label>
+    <div class="chips">
+      <div class="chip" onclick="ui.setReportScope('current')">Current Year Only</div>
+      <div class="chip" onclick="ui.setReportScope('all')">All Years Combined</div>
+    </div>
+  </div>
   <div class="chips">
     <div class="chip rchip" data-p="today">Today</div>
     <div class="chip rchip" data-p="yest">Yesterday</div>
@@ -181,6 +200,16 @@
 </main>
 
 <main id="pgMed" style="display:none">
+  <h4 style="margin-top:0">Add Medicine</h4>
+  <div id="medicineEntryPanel" style="padding:14px; background:#fff; border:1px solid #dbe6df; border-radius:12px; margin-bottom:16px;">
+    <label>Medicine name</label>
+    <input type="text" id="medName" placeholder="e.g. Oxytetracycline">
+    <label>Used for / Notes</label>
+    <input type="text" id="medNotes" placeholder="e.g. Infection treatment">
+    <button class="save" id="medSave" style="width:auto; padding:12px 24px; margin-top:12px;">Save Medicine</button>
+    <div id="medMsg" style="margin-top:10px"></div>
+  </div>
+
   <div class="chips" style="margin-bottom:10px">
     <div class="chip mchip" data-p="today">Today</div>
     <div class="chip mchip" data-p="month">This Month</div>
@@ -195,30 +224,16 @@
   </div>
   <div class="stamp" id="mstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
-
-  <!-- Add Medicine Form -->
-  <div class="setup-card" style="margin-top:16px">
-    <h3>Add New Medicine</h3>
-    <label>Medicine Name</label>
-    <input id="medName" type="text" placeholder="e.g. Oxytetracycline">
-    <label>What is it for?"</label>
-    <input id="medUsedFor" type="text" placeholder="e.g. Mastitis treatment">
-    <button class="save" onclick="ui.addMedicine()">Save Medicine</button>
-    <div id="medMsg" style="margin-top:8px"></div>
-  </div>
-
-  <div class="stamp" id="mstamp"></div>
-  <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
   <div id="mrep"></div>
 </main>
-</div>
 </div>
 
 <script>
 /* ==================== STATE ==================== */
 var CFG = null, D = null, Q = [], type = '', ST = null, busy = false, lastErr = '', online = false;
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], at: 0 };
+var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], sheets: [], at: 0 };
+var reportScope = 'current';
 
 var F = {
   'Milk Production': [['animal','Animal','animals'],['morning','Morning (L)','num'],['evening','Evening (L)','num'],['fat','Fat % (optional)','num'],['notes','Notes','txt']],
@@ -228,7 +243,7 @@ var F = {
   'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
   'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
-  
+  'Medicine': [['medicine','Medicine name','txt'],['notes','What is it for','txt']],
   'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num']],
   'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
 };
@@ -241,7 +256,7 @@ var NEED = {
   'Animal Purchase': ['animal'],
   'Animal Sale': ['animal', 'amount'],
   'Investment': [],
-  
+  'Medicine': ['medicine'],
   'New Customer': ['cname'],
   'New Animal': ['atag']
 };
@@ -249,6 +264,9 @@ var NEED = {
 var KINDS = ['Cow', 'Buffalo', 'Heifer', 'Calf', 'Bull'];
 var SPLIT = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
 var SIMPLE = { 'New Customer': 1, 'New Animal': 1 };
+
+var selectedCustomers = new Set();
+var selectedAnimals = new Set();
 
 var $ = function (i) { return document.getElementById(i); };
 function ymd(d) {
@@ -299,14 +317,20 @@ function show(t, c) {
   m.style.display = 'block';
   setTimeout(function () { m.style.display = 'none'; }, 6000);
 }
+function showMed(t, c) {
+  var m = $('medMsg');
+  m.className = c;
+  m.textContent = t;
+  m.style.display = 'block';
+  setTimeout(function () { m.style.display = 'none'; }, 6000);
+}
 function banner(t) {
   var b = $('banner');
   b.textContent = t;
   b.style.display = 'block';
 }
 
-/* ==================== STORAGE with fallbacks ==================== */
-/* Order: IndexedDB -> localStorage -> memory (session only) */
+/* ==================== STORAGE ==================== */
 var STORE = { mode: 'memory', mem: {}, db: null };
 
 function initStore() {
@@ -383,6 +407,7 @@ var ui = {
     ui.renderTypes();
     ui.renderBulkPanel();
     ui.renderAll();
+    ui.updateSheetSwitcher();
   },
   showSetup: function () {
     $('app').style.display = 'none';
@@ -391,6 +416,7 @@ var ui = {
       $('s_url').value = CFG.url;
       $('s_key').value = CFG.key;
       $('s_name').value = CFG.name || '';
+      $('s_ssid').value = CFG.ssid || '';
     }
   },
   setStat: function () {
@@ -417,13 +443,30 @@ var ui = {
     if ($('pgRep').style.display !== 'none' && $('rf').value) ui.loadReport();
     if ($('pgCust').style.display !== 'none' && $('cf').value) ui.loadCust();
   },
+  updateSheetSwitcher: function () {
+    var el = $('sheetSwitcher');
+    if (D && D.sheets && D.sheets.length) {
+      var active = D.sheets.find(function (s) { return s.active; }) || D.sheets[0];
+      el.textContent = (active.year || 'Sheet') + ' • ' + active.name;
+    } else if (CFG) {
+      el.textContent = 'Connected';
+    } else {
+      el.textContent = 'Select Year';
+    }
+  },
   renderTypes: function () {
     $('types').innerHTML = '';
     Object.keys(F).forEach(function (k) {
       var b = document.createElement('div');
       b.className = 't' + (k === type ? ' on' : '');
       b.textContent = k;
-      b.onclick = function () { type = k; ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); };
+      b.onclick = function () {
+        type = k;
+        selectedCustomers.clear();
+        ui.renderTypes();
+        ui.renderFields();
+        ui.renderBulkPanel();
+      };
       $('types').appendChild(b);
     });
   },
@@ -434,14 +477,14 @@ var ui = {
   },
   effLists: function () {
     var L = {
-      animals: D.lists.animals.slice().sort(natSort),
-      customers: D.lists.customers.slice().sort(natSort),
-      expCats: D.lists.expCats,
-      invCats: D.lists.invCats,
-      medicines: (D.lists.medicines || []).map(function (m) { return m[0]; }).sort(natSort),
-      animalKinds: D.lists.animalKinds || {},
-      partners: D.lists.partners,
-      rates: Object.assign({}, D.lists.rates),
+      animals: (D.lists && D.lists.animals || []).slice().sort(natSort),
+      customers: (D.lists && D.lists.customers || []).slice().sort(natSort),
+      expCats: (D.lists && D.lists.expCats || []),
+      invCats: (D.lists && D.lists.invCats || []),
+      medicines: ((D.lists && D.lists.medicines) || []).map(function (m) { return m[0]; }).sort(natSort),
+      animalKinds: (D.lists && D.lists.animalKinds) || {},
+      partners: (D.lists && D.lists.partners || []),
+      rates: Object.assign({}, (D.lists && D.lists.rates) || {}),
       kinds: KINDS
     };
     Q.forEach(function (x) {
@@ -455,7 +498,7 @@ var ui = {
     return L;
   },
   custs: function () {
-    var A = D.customers.slice();
+    var A = (D.customers || []).slice();
     Q.forEach(function (x) {
       if (x.status !== 'done' && x.kind === 'customer' && !A.some(function (c) { return c[0] === x.name; }))
         A.push([x.name, x.phone || '', x.address || '', num(x.opening)]);
@@ -482,20 +525,32 @@ var ui = {
     var h = '';
     if (type === 'Milk Production' || type === 'Milk Sale') {
       if (!ui._bulkMode) {
-        // Single entry mode
         $('fields').innerHTML = '';
         $('bulkPanel').style.display = 'none';
         $('bill').style.display = 'block';
         $('mstat').style.display = 'block';
         $('save').style.display = 'block';
-        // Render single form fields below after the conditional block
       } else {
-        // Bulk mode
         $('fields').innerHTML = '';
         $('bulkPanel').style.display = 'block';
         $('bill').style.display = 'none';
         $('mstat').style.display = 'none';
         $('save').style.display = 'none';
+
+        var custPanel = $('customerSelectionPanel');
+        var animPanel = $('animalSelectionPanel');
+        if (type === 'Milk Sale') {
+          custPanel.style.display = 'block';
+          animPanel.style.display = 'none';
+          ui.renderCustomerSelection();
+        } else if (type === 'Milk Production') {
+          custPanel.style.display = 'none';
+          animPanel.style.display = 'block';
+          ui.renderAnimalSelection();
+        } else {
+          custPanel.style.display = 'none';
+          animPanel.style.display = 'none';
+        }
         return;
       }
     } else {
@@ -531,6 +586,126 @@ var ui = {
     ui.showBill();
     ui.milkStat();
   },
+
+  renderCustomerSelection: function () {
+    var container = $('customerSelectionContent');
+    var listDiv = $('selectedCustomersList');
+    var L = ui.effLists();
+    var customers = L.customers.slice();
+
+    if (selectedCustomers.size > 0) {
+      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedCustomers).join(', ');
+    } else {
+      listDiv.innerHTML = '';
+    }
+
+    if (!customers.length) {
+      container.innerHTML = '<div class="rec">No customers found. Add customers first.</div>';
+      return;
+    }
+
+    var html = '<div style="display:flex; align-items:center; margin-top:8px;">';
+    html += '<button class="sel" onclick="ui.selectAllCustomers()">Select All</button>';
+    html += ' <button class="sel" onclick="ui.deselectAllCustomers()">Clear All</button>';
+    html += '</div>';
+
+    html += '<table style="width:100%; margin-top:8px;"><thead><tr>';
+    html += '<th style="width:40px"></th><th>Customer</th><th>Rate (Rs/L)</th>';
+    html += '</tr></thead><tbody>';
+
+    customers.forEach(function (cust) {
+      var isSelected = selectedCustomers.has(cust);
+      html += '<tr>';
+      html += '<td style="text-align:center;"><input type="checkbox" id="custSel_' + esc(cust).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleCustomerSelection(\'' + esc(cust).replace(/"/g, '&quot;') + '\')"></td>';
+      html += '<td>' + esc(cust) + '</td>';
+      html += '<td>' + (L.rates[cust] || '') + '</td>';
+      html += '</tr>';
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  },
+
+  selectAllCustomers: function () {
+    var L = ui.effLists();
+    L.customers.forEach(function (c) { selectedCustomers.add(c); });
+    ui.renderCustomerSelection();
+    ui.renderBulkPanel();
+  },
+
+  deselectAllCustomers: function () {
+    selectedCustomers.clear();
+    ui.renderCustomerSelection();
+    ui.renderBulkPanel();
+  },
+
+  toggleCustomerSelection: function (cust) {
+    if (selectedCustomers.has(cust)) selectedCustomers.delete(cust);
+    else selectedCustomers.add(cust);
+    ui.renderCustomerSelection();
+    ui.renderBulkPanel();
+  },
+
+  renderAnimalSelection: function () {
+    var container = $('animalSelectionContent');
+    var listDiv = $('selectedAnimalsList');
+    var L = ui.effLists();
+    var animals = L.animals.slice();
+
+    if (selectedAnimals.size > 0) {
+      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedAnimals).join(', ');
+    } else {
+      listDiv.innerHTML = '';
+    }
+
+    if (!animals.length) {
+      container.innerHTML = '<div class="rec">No animals found. Add animals first.</div>';
+      return;
+    }
+
+    var html = '<div style="display:flex; align-items:center; margin-top:8px;">';
+    html += '<button class="sel" onclick="ui.selectAllAnimals()">Select All</button>';
+    html += ' <button class="sel" onclick="ui.deselectAllAnimals()">Clear All</button>';
+    html += '</div>';
+
+    html += '<table style="width:100%; margin-top:8px;"><thead><tr>';
+    html += '<th style="width:40px"></th><th>Animal Tag</th><th>Kind</th>';
+    html += '</tr></thead><tbody>';
+
+    animals.forEach(function (animal) {
+      var isSelected = selectedAnimals.has(animal);
+      var kind = (L.animalKinds && L.animalKinds[animal]) || '';
+      html += '<tr>';
+      html += '<td style="text-align:center;"><input type="checkbox" id="animSel_' + esc(animal).replace(/"/g, '&quot;') + '" ' + (isSelected ? 'checked' : '') + ' onchange="ui.toggleAnimalSelection(\'' + esc(animal).replace(/"/g, '&quot;') + '\')"></td>';
+      html += '<td>' + esc(animal) + '</td>';
+      html += '<td>' + esc(kind) + '</td>';
+      html += '</tr>';
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  },
+
+  selectAllAnimals: function () {
+    var L = ui.effLists();
+    L.animals.forEach(function (a) { selectedAnimals.add(a); });
+    ui.renderAnimalSelection();
+    ui.renderBulkPanel();
+  },
+
+  deselectAllAnimals: function () {
+    selectedAnimals.clear();
+    ui.renderAnimalSelection();
+    ui.renderBulkPanel();
+  },
+
+  toggleAnimalSelection: function (animal) {
+    if (selectedAnimals.has(animal)) selectedAnimals.delete(animal);
+    else selectedAnimals.add(animal);
+    ui.renderAnimalSelection();
+    ui.renderBulkPanel();
+  },
+
   renderBulkPanel: function () {
     var panel = $('bulkPanel');
     var tableDiv = $('bulkTable');
@@ -560,7 +735,13 @@ var ui = {
       }
     });
 
-    var items = type === 'Milk Production' ? L.animals : L.customers;
+    var items;
+    if (type === 'Milk Production') {
+      items = selectedAnimals.size > 0 ? Array.from(selectedAnimals) : L.animals;
+    } else {
+      items = selectedCustomers.size > 0 ? Array.from(selectedCustomers) : L.customers;
+    }
+
     if (!items.length) {
       tableDiv.innerHTML = '<div class="rec">No ' + (type === 'Milk Production' ? 'animals' : 'customers') + ' found. Add some first.</div>';
       saveBtn.style.display = 'none';
@@ -628,34 +809,31 @@ var ui = {
         var m = (mInp && mInp.value) ? mInp.value : '';
         var e = (eInp && eInp.value) ? eInp.value : '';
         if (!m && !e) return;
-          var entryObj = {
-            id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
-            morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
-            partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
-          };
-          // If a synced record exists for this animal+date, set force flag
-          var synced = D.entries.some(function (r) {
-            return r[0] === date && r[1] === 'Milk Production' && r[2] === name;
-          });
-          if (synced) entryObj.force = true;
-          // Override or add - use first matching pending entry or append
-          var overrideKey = 'prod|' + date + '|' + name;
-          var existingIdx = Q.findIndex(function (x) { return ui.overrideKey(x) === overrideKey && x.status !== 'done'; });
-          if (existingIdx >= 0) {
-            // Check for conflict with synced data
-            if (!entryObj.force && D.entries.some(function (r) {
-              return r[0] === date && r[1] === 'Milk Production' && r[2] === name &&
-                ((r[4] !== 0 && r[4] !== '' && r[4] !== null) || (r[5] !== 0 && r[5] !== '' && r[5] !== null));
-            })) {
-              if (!confirm(name + ' at ' + date + ' has existing values. Replace?')) return;
-              entryObj.force = true;
-            }
-            Q[existingIdx] = entryObj;
-          } else {
-            Q.push(entryObj);
+        var entryObj = {
+          id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
+          morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
+          partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+        };
+        var synced = D.entries.some(function (r) {
+          return r[0] === date && r[1] === 'Milk Production' && r[2] === name;
+        });
+        if (synced) entryObj.force = true;
+        var overrideKey = 'prod|' + date + '|' + name;
+        var existingIdx = Q.findIndex(function (x) { return ui.overrideKey(x) === overrideKey && x.status !== 'done'; });
+        if (existingIdx >= 0) {
+          if (!entryObj.force && D.entries.some(function (r) {
+            return r[0] === date && r[1] === 'Milk Production' && r[2] === name &&
+              ((r[4] !== 0 && r[4] !== '' && r[4] !== null) || (r[5] !== 0 && r[5] !== '' && r[5] !== null));
+          })) {
+            if (!confirm(name + ' at ' + date + ' has existing values. Replace?')) return;
+            entryObj.force = true;
           }
-          count++;
+          Q[existingIdx] = entryObj;
         } else {
+          Q.push(entryObj);
+        }
+        count++;
+      } else {
         var lInp = $('b_l_' + idx), rInp = $('b_r_' + idx);
         var l = (lInp && lInp.value) ? lInp.value : '';
         if (!l) return;
@@ -666,12 +844,10 @@ var ui = {
           morning: '', evening: '', litres: l, rate: rate, amount: '', category: '', notes: '',
           partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
         };
-        // Force update if a synced entry already exists for this customer+date
         var synced = D.entries.some(function (r) {
           return r[0] === date && r[1] === 'Milk Sale' && r[3] === name;
         });
         if (synced) entryObj.force = true;
-        // Override any pending entry for same key
         var overrideKey = 'sale|' + date + '|' + name;
         var existingIdx = ui.findPendingIdx(overrideKey);
         if (existingIdx >= 0) Q[existingIdx] = entryObj;
@@ -784,7 +960,8 @@ var ui = {
     return null;
   },
   rows: function () {
-    var synced = D.entries.map(ui.toObj);
+    var entries = (reportScope === 'all' && D && D.entries ? D.entries : []);
+    var synced = entries.map(ui.toObj);
     var pending = Q.filter(function (x) { return x.status !== 'done' && ui.isEntry(x); }).map(ui.qObj);
     var overrideKeys = {};
     pending.forEach(function (p) { var k = ui.overrideKey(p); if (k) overrideKeys[k] = true; });
@@ -811,6 +988,7 @@ var ui = {
   qLine: function (x) {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
+    if (x.kind === 'medicine') return 'New medicine | ' + x.name + (x.notes ? ' | ' + x.notes : '');
     var who = x.customer || x.animal || x.category || '',
       qty = x.type === 'Milk Production' ? (num(x.morning) + num(x.evening)).toFixed(2) + ' L'
         : x.type === 'Milk Sale' ? x.litres + ' L @ ' + x.rate
@@ -898,11 +1076,13 @@ var ui = {
           if (amt) amt.textContent = '0';
         });
       }
+    } else if (type === 'Medicine') {
+      $('medName').value = '';
+      $('medNotes').value = '';
     } else {
       ui.fieldIds().forEach(function (id) { var el = $('f_' + id); if (el) el.value = ''; });
     }
     ui.renderAll();
-    // Sync in background - UI already shows accurate local values immediately
     backend.sync();
   },
   saveEntry: function () {
@@ -941,7 +1121,6 @@ var ui = {
         e.force = true;
       }
     }
-    // Offline data corrections: override any pending entry for the same record instead of duplicating
     list.forEach(function (x) {
       var key = ui.overrideKey(x);
       if (key) {
@@ -968,6 +1147,117 @@ var ui = {
       }
     }
     ui.afterSave(msg);
+  },
+
+  saveMedicineDirect: function () {
+    var name = $('medName').value.trim();
+    var notes = $('medNotes').value.trim();
+    if (!name) { showMed('Enter medicine name.', 'err'); return; }
+    var L = ui.effLists();
+    if (L.medicines.some(function (m) { return m.toLowerCase() === name.toLowerCase(); })) { showMed('This medicine already exists.', 'err'); return; }
+
+    var entryObj = {
+      id: uid(), kind: 'medicine', name: name, notes: notes, status: 'pending'
+    };
+    Q.push(entryObj);
+    kvSet('queue', Q).then(function () {
+      showMed('Medicine "' + name + '" added.', 'ok');
+      $('medName').value = '';
+      $('medNotes').value = '';
+      ui.renderAll();
+      backend.sync();
+    });
+  },
+
+  showSheets: function () {
+    if (!CFG) { show('Please connect first.', 'err'); return; }
+    backend.api(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'getSheets' })
+    }).then(function (d) {
+      if (!d || !d.ok) { show('Could not load sheets: ' + ((d && d.error) || 'unknown'), 'err'); return; }
+      var sheets = d.sheets || [];
+      var html = '<h4 style="margin-top:0">Connected Year Sheets</h4>';
+      if (!sheets.length) html += '<div class="rec">No sheets configured yet.</div>';
+      sheets.forEach(function (s) {
+        html += '<div style="padding:8px; border:1px solid #dbe6df; border-radius:8px; margin:6px 0; display:flex; gap:10px; align-items:center;">';
+        html += '<strong>' + esc(s.year || 'Unknown') + '</strong>';
+        html += ' <span style="font-size:11px; background:#1f6140; color:#fff; padding:2px 6px; border-radius:10px;">' + esc(s.name || '') + '</span>';
+        if (s.active) html += ' <span style="font-size:11px; color:#1f6140; font-weight:600;">ACTIVE</span>';
+        html += '<button class="sm" onclick="ui.switchSheet(\'' + esc(s.id) + '\')">' + (s.active ? 'Active' : 'Switch to') + '</button>';
+        html += ' <button class="sm" style="color:#b33" onclick="ui.removeSheet(\'' + esc(s.id) + '\')">Remove</button>';
+        html += '</div>';
+      });
+      html += '<div style="margin-top:12px;"><label>Add New Year Sheet</label>';
+      html += '<div style="display:flex; gap:6px; margin-top:6px;">';
+      html += '<input id="newYear" type="text" placeholder="Year (e.g. 2027)" style="flex:1;">';
+      html += '<input id="newSheetId" type="text" placeholder="Spreadsheet ID" style="flex:1;">';
+      html += '<button class="save" style="width:auto; padding:10px 16px;" onclick="ui.addNewSheet()">Add</button>';
+      html += '</div><div id="addSheetMsg"></div></div>';
+      $('rep').innerHTML = html;
+      $('pgRep').style.display = 'block';
+      $('pgEnter').style.display = 'none';
+      $('pgCust').style.display = 'none';
+      $('pgMed').style.display = 'none';
+      $('tabE').className = 'tab';
+      $('tabR').className = 'tab on';
+      $('tabC').className = 'tab';
+      $('tabM').className = 'tab';
+    }).catch(function (e) { show('Error: ' + e.message, 'err'); });
+  },
+  addNewSheet: function () {
+    var year = $('newYear').value.trim();
+    var id = $('newSheetId').value.trim();
+    if (!year || !id) { $('addSheetMsg').textContent = 'Enter year and sheet ID.'; return; }
+    backend.api(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'setSheet', year: year, id: id })
+    }).then(function (d) {
+      if (!d || !d.ok) { $('addSheetMsg').textContent = d.error || 'Failed'; return; }
+      $('addSheetMsg').textContent = 'Added. Switching...';
+      ui.switchSheet(id);
+    }).catch(function (e) { $('addSheetMsg').textContent = 'Error: ' + e.message; });
+  },
+  switchSheet: function (id) {
+    if (!CFG) return;
+    show('Switching sheet...', 'ok');
+    backend.api(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'setActiveSheet', id: id })
+    }).then(function (d) {
+      if (!d || !d.ok) { show('Switch failed: ' + ((d && d.error) || 'unknown'), 'err'); return; }
+      return backend.api(CFG.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: CFG.key, action: 'sync' })
+      });
+    }).then(function (d) {
+      if (!d || !d.ok) { show('Sync failed: ' + ((d && d.error) || 'unknown'), 'err'); return; }
+      ui.applySync(d).then(function () {
+        ui.updateSheetSwitcher();
+        ui.renderAll();
+        show('Switched and synced.', 'ok');
+      });
+    }).catch(function (e) { show('Error: ' + e.message, 'err'); });
+  },
+  removeSheet: function (id) {
+    if (!confirm('Remove this sheet from the list?')) return;
+    backend.api(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'removeSheet', id: id })
+    }).then(function (d) {
+      if (!d || !d.ok) { show('Remove failed: ' + ((d && d.error) || 'unknown'), 'err'); return; }
+      ui.showSheets();
+      show('Removed.', 'ok');
+    }).catch(function (e) { show('Error: ' + e.message, 'err'); });
+  },
+  setReportScope: function (scope) {
+    reportScope = scope;
+    if ($('rf').value && $('rt').value) ui.loadReport();
   },
   balances: function (upTo) {
     var M = {};
@@ -1052,8 +1342,7 @@ var ui = {
       ui.card('Pending from customers', 'Rs ' + fmt(R.pending), R.pending > 0 ? 'neg' : 'pos') +
       '</div>';
 
-    // Group animals by kind for Milk Per Animal report
-    var animalKinds = D.lists.animalKinds || {};
+    var animalKinds = (D.lists && D.lists.animalKinds) || {};
     var byKind = {};
     Object.keys(R.byAnimal).forEach(function (k) {
       var kind = (animalKinds[k] || '').toLowerCase();
@@ -1087,6 +1376,24 @@ var ui = {
       ui.tbl(['', '<b>Total Morning</b>', '<b>Total Evening</b>', '<b>Grand Total</b>'],
         [['', '<b>' + allTM.toFixed(2) + ' L</b>', '<b>' + allTE.toFixed(2) + ' L</b>', '<b>' + (allTM + allTE).toFixed(2) + ' L</b>']]);
     h += '<h4>Milk Per Animal (by Type)</h4>' + kindHtml;
+
+    // Milk Production by Animal Type summary
+    var typeMilk = {};
+    Object.keys(R.byAnimal).forEach(function (k) {
+      var kind = (animalKinds[k] || 'Other').toLowerCase();
+      if (!typeMilk[kind]) typeMilk[kind] = { m: 0, e: 0 };
+      typeMilk[kind].m += R.byAnimal[k].m;
+      typeMilk[kind].e += R.byAnimal[k].e;
+    });
+    var typeRows = [];
+    Object.keys(typeMilk).sort(natSort).forEach(function (kind) {
+      var v = typeMilk[kind];
+      typeRows.push([esc(kind.charAt(0).toUpperCase() + kind.slice(1)), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)]);
+    });
+    var tm = 0, te = 0;
+    Object.values(typeMilk).forEach(function (v) { tm += v.m; te += v.e; });
+    typeRows.push(['<b>Total</b>', '<b>' + tm.toFixed(2) + '</b>', '<b>' + te.toFixed(2) + '</b>', '<b>' + (tm + te).toFixed(2) + '</b>']);
+    h += '<h4>Milk Production by Animal Type</h4>' + ui.tbl(['Animal Type', 'Morning (L)', 'Evening (L)', 'Total (L)'], typeRows);
 
     var dk = Object.keys(R.byDay).sort().reverse();
     h += '<h4>Milk by day</h4>' + ui.tbl(['Date', 'Morning', 'Evening', 'Total'],
@@ -1226,7 +1533,7 @@ var ui = {
   loadMed: function () {
     var a = $('mf').value, b = $('mt').value;
     if (!a || !b) return;
-    var meds = (D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
+    var meds = (D.lists && D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
     Q.forEach(function (x) {
       if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; }))
         meds.push([x.name, x.notes || '']);
@@ -1237,22 +1544,6 @@ var ui = {
       meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
     $('mrep').innerHTML = h;
     $('mstamp').textContent = ui.ageText();
-  },
-  addMedicine: function () {
-    var name = $('medName').value.trim();
-    var usedFor = $('medUsedFor').value.trim();
-    if (!name) { $('medMsg').textContent = 'Enter medicine name.'; return; }
-    var L = ui.effLists();
-    if (L.medicines.some(function (m) { return m.toLowerCase() === name.toLowerCase(); })) {
-      $('medMsg').textContent = 'This medicine already exists.';
-      return;
-    }
-    var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
-    Q.push({ id: uid(), kind: 'medicine', name: name, notes: usedFor, status: 'pending', sourceUrl: firstCfg.url });
-    $('medName').value = '';
-    $('medUsedFor').value = '';
-    $('medMsg').textContent = '';
-    ui.afterSave('Medicine "' + name + '" added.');
   },
   waSend: function () {
     var S = ST;
@@ -1307,9 +1598,10 @@ var ui = {
     var url = $('s_url').value.trim();
     var key = $('s_key').value.trim();
     var name = $('s_name').value.trim();
+    var ssid = $('s_ssid').value.trim();
     if (!url || !key || !name) { $('s_msg').textContent = 'Enter the link, key and your name.'; return; }
     if (url.indexOf('/exec') < 0) { $('s_msg').textContent = 'The link must end with /exec'; return; }
-    CFG = { url: url, key: key, name: name };
+    CFG = { url: url, key: key, name: name, ssid: ssid || '' };
     $('s_msg').textContent = 'Connecting...';
     kvSet('cfg', CFG).then(function () {
       return backend.api(CFG.url, {
@@ -1330,7 +1622,7 @@ var ui = {
     });
   },
   applySync: function (d) {
-    D = { lists: d.lists, entries: d.entries, customers: d.customers, at: Date.now() };
+    D = { lists: d.lists || {}, entries: d.entries || [], customers: d.customers || [], sheets: d.sheets || [], at: Date.now() };
     return kvSet('data', D);
   },
   sync: function () { backend.sync(); }
@@ -1338,7 +1630,6 @@ var ui = {
 
 /* ==================== BACKEND ==================== */
 var backend = {
-  /* JSON call. Uses only simple-request headers (no preflight). */
   api: function (path, opts) {
     var c = new AbortController();
     var t = setTimeout(function () { c.abort(); }, 30000);
@@ -1359,7 +1650,6 @@ var backend = {
         }
       });
   },
-  /* Raw text call, used for CSV export. */
   raw: function (path, opts) {
     var c = new AbortController();
     var t = setTimeout(function () { c.abort(); }, 30000);
@@ -1466,6 +1756,7 @@ $('tabC').onclick = function () { ui.tab('C'); };
 $('tabM').onclick = function () { ui.tab('M'); };
 $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
+$('medSave').onclick = ui.saveMedicineDirect;
 $('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
 
 Array.prototype.forEach.call(document.querySelectorAll('.rchip'), function (c) {
