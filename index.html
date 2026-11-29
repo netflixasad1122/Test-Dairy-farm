@@ -416,7 +416,6 @@ var ui = {
       $('s_url').value = CFG.url;
       $('s_key').value = CFG.key;
       $('s_name').value = CFG.name || '';
-      $('s_ssid').value = CFG.ssid || '';
     }
   },
   setStat: function () {
@@ -1598,7 +1597,7 @@ var ui = {
     var url = $('s_url').value.trim();
     var key = $('s_key').value.trim();
     var name = $('s_name').value.trim();
-    var ssid = $('s_ssid').value.trim();
+        var ssid = '';
     if (!url || !key || !name) { $('s_msg').textContent = 'Enter the link, key and your name.'; return; }
     if (url.indexOf('/exec') < 0) { $('s_msg').textContent = 'The link must end with /exec'; return; }
     CFG = { url: url, key: key, name: name, ssid: ssid || '' };
