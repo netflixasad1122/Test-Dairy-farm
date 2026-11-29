@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f6140">
+<link rel="manifest" href="manifest.json">
+<title>Dairy Farm</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f3f6f4; color: #1b2b22; font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  header { background: #1f6140; color: #fff; padding: 12px 16px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+  header b { flex: 1; }
+  #stat { font-size: 11px; font-weight: 500; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  #gear { font-size: 20px; cursor: pointer; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #cfdcd3; position: sticky; top: 48px; z-index: 9; }
+  .tab { flex: 1; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; color: #567; cursor: pointer; }
+  .tab.on { color: #1f6140; border-bottom: 3px solid #1f6140; }
+  main { padding: 14px; max-width: 700px; margin: auto; }
+  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #456; font-weight: 500; }
+  input, select { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #b9c9bf; border-radius: 10px; background: #fff; }
+  input[type="date"], input[type="month"] { padding: 12px; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .t { padding: 14px 6px; border-radius: 10px; border: 2px solid #cfdcd3; background: #fff; font-size: 14px; text-align: center; cursor: pointer; user-select: none; }
+  .t.on { background: #1f6140; color: #fff; border-color: #1f6140; }
+  button { font-family: inherit; cursor: pointer; }
+  button.save { width: 100%; margin-top: 18px; padding: 16px; font-size: 17px; font-weight: 600; border: 0; border-radius: 12px; background: #1f6140; color: #fff; }
+  button.save:disabled { opacity: 0.6; }
+  button.wa { width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: 12px; background: #25a244; color: #fff; }
+  button.sm { padding: 6px 10px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
+  button.refresh { background: #e8f0ec; border: 1px solid #b9c9bf; color: #1f6140; }
+  #msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 14px; }
+  .ok { background: #d9f2e1; color: #14532d; }
+  .err { background: #fadada; color: #b33; }
+  .warn { background: #fff1c9; color: #8a6d1b; }
+  .bill { margin-top: 10px; font-size: 18px; font-weight: 600; color: #1f6140; }
+  .rec { font-size: 13px; padding: 7px 0; border-bottom: 1px solid #dde; }
+  .qi { font-size: 13px; padding: 8px; margin-top: 6px; border-radius: 8px; background: #fff1c9; }
+  .qi.conflict, .qi.error { background: #fadada; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { padding: 8px 12px; border-radius: 18px; border: 1px solid #b9c9bf; background: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .chip.active { background: #1f6140; color: #fff; border-color: #1f6140; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #dbe6df; }
+  .card small { color: #567; display: block; font-size: 11px; margin-bottom: 4px; }
+  .card b { font-size: 19px; display: block; }
+  .pos { color: #1f6140; }
+  .neg { color: #b33; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; font-size: 13px; margin-top: 8px; }
+  td, th { padding: 6px 8px; border-bottom: 1px solid #e3ebe6; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  th { background: #f0f6f4; color: #456; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  h4 { margin: 18px 0 6px; font-size: 15px; color: #456; border-bottom: 1px solid #dde; padding-bottom: 4px; }
+  .stamp { font-size: 11px; color: #678; text-align: right; margin-top: 6px; }
+  .who { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .setup-card { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .setup-card h3 { margin-top: 0; font-size: 16px; color: #1f6140; }
+  .key-row { display: flex; gap: 8px; margin-top: 10px; }
+  .key-row input { flex: 1; }
+  .key-row button { width: auto; padding: 10px 16px; font-size: 14px; }
+  .offline-badge { display: inline-block; background: #b33; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .online-badge { display: inline-block; background: #25a244; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  #pull-to-refresh { display: none; text-align: center; padding: 8px; font-size: 12px; color: #678; background: #e8f0ec; border-radius: 8px; margin: 8px 0; }
+  #bulkPanel { margin-top: 16px; background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; display: none; }
+  #bulkPanel h4 { margin-top: 0; font-size: 15px; color: #1f6140; border-bottom: 1px solid #dde; padding-bottom: 6px; }
+  table.bulk { font-size: 14px; }
+  table.bulk th { background: #1f6140; color: #fff; font-size: 12px; }
+  table.bulk td { padding: 8px 6px; font-size: 14px; }
+  input.bulk-input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #b9c9bf; border-radius: 8px; background: #fff; text-align: right; }
+  .bulk-hint { font-size: 12px; color: #678; margin-top: 6px; }
+  #banner { display: none; background: #fff1c9; color: #8a6d1b; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e6d79a; }
+  @media (max-width: 480px) {
+    .row2 { grid-template-columns: 1fr; }
+    .types { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+</script>
+</head>
+<body>
+<header>
+  <b>Dairy Farm</b>
+  <span id="stat" onclick="ui.sync()">...</span>
+  <span id="gear" onclick="ui.showSetup()">&#9881;</span>
+</header>
+
+<div id="banner"></div>
+<div id="pull-to-refresh">Pull down to refresh</div>
+
+<main id="pgSetup" style="display:none">
+  <div class="setup-card">
+    <h3>Connect to your Google Sheet</h3>
+    <label>Web app link (ends with /exec)</label>
+    <input id="s_url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>Secret key</label>
+    <div class="key-row">
+      <input id="s_key" type="text" autocomplete="off">
+      <button class="save" id="s_show" style="padding:10px 16px">&#128065;</button>
+    </div>
+    <label>Your name (saved with every entry you make)</label>
+    <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad">
+    <button class="save" id="s_go">Save and connect</button>
+    <div id="s_msg" style="margin-top:12px"></div>
+  </div>
+</main>
+
+<div id="app" style="display:none">
+<div class="tabs">
+  <div class="tab on" id="tabE">Enter</div>
+  <div class="tab" id="tabR">Report</div>
+  <div class="tab" id="tabC">Customers</div>
+  <div class="tab" id="tabM">Medicine</div>
+</div>
+
+<main id="pgEnter">
+  <label>Date</label>
+  <input type="date" id="date">
+  <label>What do you want to enter?</label>
+  <div class="types" id="types"></div>
+  <div id="fields"></div>
+  <div class="bill" id="bill"></div>
+  <div class="bill" id="mstat" style="font-size:14px;color:#a55"></div>
+  <button class="save" id="save">Save entry</button>
+  <div id="msg"></div>
+
+  <div id="bulkPanel">
+    <h4 id="bulkTitle">Daily Bulk Entry</h4>
+    <div id="bulkTable"></div>
+    <div class="bulk-hint" id="bulkHint">Leave blank for animals/customers with no activity today.</div>
+    <button class="save" id="bulkSave">Save All Entries</button>
+  </div>
+
+  <div id="queue"></div>
+  <h4>Recent entries</h4>
+  <div id="recent"></div>
+</main>
+
+<main id="pgRep" style="display:none">
+  <div class="chips">
+    <div class="chip rchip" data-p="today">Today</div>
+    <div class="chip rchip" data-p="yest">Yesterday</div>
+    <div class="chip rchip" data-p="month">This Month</div>
+    <div class="chip rchip" data-p="last">Last Month</div>
+    <div class="chip rchip" data-p="year">This Year</div>
+  </div>
+  <label>Pick a month</label>
+  <input type="month" id="mpick">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="rf"></div>
+    <div><label>Custom to</label><input type="date" id="rt"></div>
+  </div>
+  <div class="stamp" id="stamp"></div>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadReport()">Refresh report</button>
+  <button class="save" style="margin-top:8px" onclick="ui.exportPDF()">Download PDF</button>
+  <div id="rep"></div>
+</main>
+
+<main id="pgCust" style="display:none">
+  <label>Customer</label>
+  <select id="csel"><option value="">All customers (summary)</option></select>
+  <div class="chips" style="margin-top:10px">
+    <div class="chip cchip" data-p="today">Today</div>
+    <div class="chip cchip" data-p="month">This Month</div>
+    <div class="chip cchip" data-p="last">Last Month</div>
+    <div class="chip cchip" data-p="year">This Year</div>
+  </div>
+  <label>Pick a month</label>
+  <input type="month" id="cm">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="cf"></div>
+    <div><label>Custom to</label><input type="date" id="ct"></div>
+  </div>
+  <div class="stamp" id="cstamp"></div>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadCust()">Refresh</button>
+  <div id="crep"></div>
+</main>
+
+<main id="pgMed" style="display:none">
+  <div class="chips" style="margin-bottom:10px">
+    <div class="chip mchip" data-p="today">Today</div>
+    <div class="chip mchip" data-p="month">This Month</div>
+    <div class="chip mchip" data-p="last">Last Month</div>
+    <div class="chip mchip" data-p="year">This Year</div>
+  </div>
+  <label>Pick a month</label>
+  <input type="month" id="mm">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="mf"></div>
+    <div><label>Custom to</label><input type="date" id="mt"></div>
+  </div>
+  <div class="stamp" id="mstamp"></div>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
+  <div id="mrep"></div>
+</main>
+</div>
+
+<script>
+/* ==================== STATE ==================== */
+var CFG = null, D = null, Q = [], type = '', ST = null, busy = false, lastErr = '', online = false;
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], at: 0 };
+
+var F = {
+  'Milk Production': [['animal','Animal','animals'],['morning','Morning (L)','num'],['evening','Evening (L)','num'],['fat','Fat % (optional)','num'],['notes','Notes','txt']],
+  'Milk Sale': [['customer','Customer','customers'],['litres','Litres Sold','num'],['rate','Rate per Litre','num'],['notes','Notes','txt']],
+  'Payment Received': [['customer','Customer','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
+  'Expense': [['category','Category','expCats'],['split'],['notes','Notes','txt']],
+  'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
+  'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
+  'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
+  'Medicine': [['medicine','Medicine name','txt'],['notes','What is it for','txt']],
+  'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num']],
+  'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
+};
+
+var NEED = {
+  'Milk Production': ['animal'],
+  'Milk Sale': ['customer', 'litres', 'rate'],
+  'Payment Received': ['customer', 'amount'],
+  'Expense': ['category'],
+  'Animal Purchase': ['animal'],
+  'Animal Sale': ['animal', 'amount'],
+  'Investment': [],
+  'Medicine': ['medicine'],
+  'New Customer': ['cname'],
+  'New Animal': ['atag']
+};
+
+var KINDS = ['Cow', 'Buffalo', 'Heifer', 'Calf', 'Bull'];
+var SPLIT = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
+var SIMPLE = { 'New Customer': 1, 'New Animal': 1 };
+
+var $ = function (i) { return document.getElementById(i); };
+function ymd(d) {
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function fmt(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+function fd(s) {
+  return s.split('-').reverse().join('-');
+}
+function fdm(d) {
+  return d.slice(8) + '-' + MON[+d.slice(5, 7) - 1];
+}
+function num(x) {
+  return x === '' || x == null ? 0 : (Number(x) || 0);
+}
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function natSort(a, b) {
+  var re = /(\d+)/g;
+  var pa = String(a).match(re) || [], pb = String(b).match(re) || [];
+  var i = 0;
+  while (i < pa.length || i < pb.length) {
+    var va = pa[i] !== undefined ? pa[i] : null;
+    var vb = pb[i] !== undefined ? pb[i] : null;
+    if (va === null) return -1;
+    if (vb === null) return 1;
+    var na = Number(va), nb = Number(vb);
+    if (!isNaN(na) && !isNaN(nb)) {
+      if (na !== nb) return na - nb;
+    } else if (va < vb) return -1;
+    else if (va > vb) return 1;
+    i++;
+  }
+  return 0;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function show(t, c) {
+  var m = $('msg');
+  m.className = c;
+  m.textContent = t;
+  m.style.display = 'block';
+  setTimeout(function () { m.style.display = 'none'; }, 6000);
+}
+function banner(t) {
+  var b = $('banner');
+  b.textContent = t;
+  b.style.display = 'block';
+}
+
+/* ==================== STORAGE with fallbacks ==================== */
+/* Order: IndexedDB -> localStorage -> memory (session only) */
+var STORE = { mode: 'memory', mem: {}, db: null };
+
+function initStore() {
+  return new Promise(function (res) {
+    function fallback() {
+      try {
+        localStorage.setItem('__dairy_test', '1');
+        localStorage.removeItem('__dairy_test');
+        STORE.mode = 'local';
+      } catch (e) {
+        STORE.mode = 'memory';
+      }
+      res(STORE.mode);
+    }
+    if (!window.indexedDB) { fallback(); return; }
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (ok) { STORE.mode = 'idb'; res('idb'); } else fallback();
+    }
+    var timer = setTimeout(function () { finish(false); }, 2500);
+    try {
+      var q = indexedDB.open('dairy', 1);
+      q.onupgradeneeded = function () { try { q.result.createObjectStore('kv'); } catch (e) {} };
+      q.onsuccess = function () { STORE.db = q.result; finish(true); };
+      q.onerror = function () { finish(false); };
+      q.onblocked = function () { finish(false); };
+    } catch (e) { finish(false); }
+  });
+}
+
+function kvGet(k) {
+  if (STORE.mode === 'memory') return Promise.resolve(STORE.mem[k]);
+  if (STORE.mode === 'local') {
+    try {
+      var s = localStorage.getItem('dairy_' + k);
+      return Promise.resolve(s ? JSON.parse(s) : undefined);
+    } catch (e) { return Promise.resolve(STORE.mem[k]); }
+  }
+  return new Promise(function (res) {
+    try {
+      var r = STORE.db.transaction('kv').objectStore('kv').get(k);
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { res(STORE.mem[k]); };
+    } catch (e) { res(STORE.mem[k]); }
+  });
+}
+
+function kvSet(k, v) {
+  if (STORE.mode === 'memory') { STORE.mem[k] = v; return Promise.resolve(); }
+  if (STORE.mode === 'local') {
+    try { localStorage.setItem('dairy_' + k, JSON.stringify(v)); return Promise.resolve(); }
+    catch (e) { STORE.mem[k] = v; return Promise.resolve(); }
+  }
+  return new Promise(function (res) {
+    try {
+      var t = STORE.db.transaction('kv', 'readwrite');
+      t.objectStore('kv').put(v, k);
+      t.oncomplete = function () { res(); };
+      t.onerror = function () { STORE.mem[k] = v; res(); };
+    } catch (e) { STORE.mem[k] = v; res(); }
+  });
+}
+
+/* ==================== UI ==================== */
+var ui = {
+  _bulkMode: true,
+  openApp: function () {
+    $('pgSetup').style.display = 'none';
+    $('app').style.display = 'block';
+    if (!$('date').value) $('date').value = ymd(new Date());
+    ui.renderTypes();
+    ui.renderBulkPanel();
+    ui.renderAll();
+  },
+  showSetup: function () {
+    $('app').style.display = 'none';
+    $('pgSetup').style.display = 'block';
+    if (CFG) {
+      $('s_url').value = CFG.url;
+      $('s_key').value = CFG.key;
+      $('s_name').value = CFG.name || '';
+    }
+  },
+  setStat: function () {
+    var w = ui.waiting();
+    var t = D && D.at ? new Date(D.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'never';
+    var conn = navigator.onLine;
+    var badge = conn ? '<span class="online-badge">Online</span>' : '<span class="offline-badge">Offline</span>';
+    var txt = busy ? 'Syncing... ' : (conn ? 'Online ' : 'Offline ');
+    $('stat').innerHTML = txt + (w ? '· ' + w + ' waiting ' : '') + (!busy && online ? '· ' + t : '') + ' ' + badge;
+  },
+  waiting: function () {
+    return Q.filter(function (x) { return x.status === 'pending'; }).length;
+  },
+  renderAll: function () {
+    ui.setStat();
+    ui.renderFields(true);
+    ui.renderQueue();
+    ui.renderRecent();
+    var cs = $('csel'), cur = cs.value;
+    cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
+      return '<option>' + esc(c) + '</option>';
+    }).join('');
+    cs.value = cur;
+    if ($('pgRep').style.display !== 'none' && $('rf').value) ui.loadReport();
+    if ($('pgCust').style.display !== 'none' && $('cf').value) ui.loadCust();
+  },
+  renderTypes: function () {
+    $('types').innerHTML = '';
+    Object.keys(F).forEach(function (k) {
+      var b = document.createElement('div');
+      b.className = 't' + (k === type ? ' on' : '');
+      b.textContent = k;
+      b.onclick = function () { type = k; ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); };
+      $('types').appendChild(b);
+    });
+  },
+  toggleBulkMode: function () {
+    ui._bulkMode = !ui._bulkMode;
+    ui.renderFields();
+    ui.renderBulkPanel();
+  },
+  effLists: function () {
+    var L = {
+      animals: D.lists.animals.slice().sort(natSort),
+      customers: D.lists.customers.slice().sort(natSort),
+      expCats: D.lists.expCats,
+      invCats: D.lists.invCats,
+      medicines: (D.lists.medicines || []).map(function (m) { return m[0]; }).sort(natSort),
+      animalKinds: D.lists.animalKinds || {},
+      partners: D.lists.partners,
+      rates: Object.assign({}, D.lists.rates),
+      kinds: KINDS
+    };
+    Q.forEach(function (x) {
+      if (x.status === 'done') return;
+      if (x.kind === 'customer' && L.customers.indexOf(x.name) < 0) {
+        L.customers.push(x.name);
+        if (x.rate !== '') L.rates[x.name] = x.rate;
+      }
+      if (x.kind === 'animal' && L.animals.indexOf(x.tag) < 0) L.animals.push(x.tag);
+    });
+    return L;
+  },
+  custs: function () {
+    var A = D.customers.slice();
+    Q.forEach(function (x) {
+      if (x.status !== 'done' && x.kind === 'customer' && !A.some(function (c) { return c[0] === x.name; }))
+        A.push([x.name, x.phone || '', x.address || '', num(x.opening)]);
+    });
+    A.sort(function (a, b) { return natSort(a[0], b[0]); });
+    return A;
+  },
+  fieldIds: function () {
+    var ids = [];
+    (F[type] || []).forEach(function (f) {
+      if (f[0] === 'split') ui.effLists().partners.forEach(function (p, i) { ids.push('sp' + i); });
+      else ids.push(f[0]);
+    });
+    return ids;
+  },
+  renderFields: function (keep) {
+    var saved = {}, L = ui.effLists();
+    if (keep && type) {
+      ui.fieldIds().forEach(function (id) {
+        var el = $('f_' + id);
+        if (el) saved[id] = el.value;
+      });
+    }
+    var h = '';
+    if (type === 'Milk Production' || type === 'Milk Sale') {
+      if (!ui._bulkMode) {
+        // Single entry mode
+        $('fields').innerHTML = '';
+        $('bulkPanel').style.display = 'none';
+        $('bill').style.display = 'block';
+        $('mstat').style.display = 'block';
+        $('save').style.display = 'block';
+        // Render single form fields below after the conditional block
+      } else {
+        // Bulk mode
+        $('fields').innerHTML = '';
+        $('bulkPanel').style.display = 'block';
+        $('bill').style.display = 'none';
+        $('mstat').style.display = 'none';
+        $('save').style.display = 'none';
+        return;
+      }
+    } else {
+      $('bulkPanel').style.display = 'none';
+      $('bill').style.display = 'block';
+      $('mstat').style.display = 'block';
+      $('save').style.display = 'block';
+    }
+
+    (F[type] || []).forEach(function (f) {
+      if (f[0] === 'split') {
+        h += '<label style="margin-top:14px"><b>Who paid? Enter each partner\'s share (leave empty if none)</b></label>';
+        L.partners.forEach(function (p, i) {
+          h += '<label>' + esc(p) + ' paid (Rs)</label><input id="f_sp' + i + '" type="number" inputmode="decimal" step="any" oninput="ui.showBill()">';
+        });
+        h += '<div class="bill" id="splitTot"></div>';
+        return;
+      }
+      h += '<label>' + f[1] + '</label>';
+      if (f[2] === 'num') h += '<input id="f_' + f[0] + '" type="number" inputmode="decimal" step="any" oninput="ui.showBill()">';
+      else if (f[2] === 'txt') h += '<input id="f_' + f[0] + '" type="text">';
+      else {
+        h += '<select id="f_' + f[0] + '"><option value="">-- choose --</option>';
+        (L[f[2]] || []).forEach(function (v) { h += '<option>' + esc(v) + '</option>'; });
+        h += '</select>';
+      }
+    });
+    $('fields').innerHTML = h;
+    Object.keys(saved).forEach(function (k) {
+      var el = $('f_' + k);
+      if (el) el.value = saved[k];
+    });
+    ui.showBill();
+    ui.milkStat();
+  },
+  renderBulkPanel: function () {
+    var panel = $('bulkPanel');
+    var tableDiv = $('bulkTable');
+    var saveBtn = $('bulkSave');
+
+    if (type !== 'Milk Production' && type !== 'Milk Sale') { panel.style.display = 'none'; return; }
+    var date = $('date').value;
+    if (!date) { panel.style.display = 'none'; return; }
+
+    panel.style.display = 'block';
+    var L = ui.effLists();
+    var rows = ui.rows();
+
+    var existing = {};
+    rows.forEach(function (r) {
+      if (r.d !== date) return;
+      if (type === 'Milk Production' && r.t === 'Milk Production') {
+        if (!existing[r.a]) existing[r.a] = { m: r.m || '', e: r.e || '' };
+        else {
+          if (r.m !== '' && r.m != null) existing[r.a].m = r.m;
+          if (r.e !== '' && r.e != null) existing[r.a].e = r.e;
+        }
+      }
+      if (type === 'Milk Sale' && r.t === 'Milk Sale') {
+        if (!existing[r.c]) existing[r.c] = { l: r.l || '' };
+        else if (r.l !== '' && r.l != null) existing[r.c].l = r.l;
+      }
+    });
+
+    var items = type === 'Milk Production' ? L.animals : L.customers;
+    if (!items.length) {
+      tableDiv.innerHTML = '<div class="rec">No ' + (type === 'Milk Production' ? 'animals' : 'customers') + ' found. Add some first.</div>';
+      saveBtn.style.display = 'none';
+      return;
+    }
+
+    var html = '<table class="bulk"><tr>';
+    if (type === 'Milk Production') {
+      html += '<th>Animal</th><th>Morning (L)</th><th>Evening (L)</th>';
+    } else {
+      html += '<th>Customer</th><th>Rate (Rs/L)</th><th>Litres</th><th>Amount (Rs)</th>';
+    }
+    html += '</tr>';
+
+    items.forEach(function (name, idx) {
+      var ex = existing[name] || {};
+      var mVal = type === 'Milk Production' ? (ex.m !== undefined ? ex.m : '') : '';
+      var eVal = type === 'Milk Production' ? (ex.e !== undefined ? ex.e : '') : '';
+      var rateVal = type === 'Milk Sale' ? (L.rates[name] || '') : '';
+      var lVal = type === 'Milk Sale' ? (ex.l !== undefined ? ex.l : '') : '';
+
+      html += '<tr><td>' + esc(name) + '</td>';
+      if (type === 'Milk Production') {
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0"></td>';
+      } else {
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="rate"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_l_' + idx + '" value="' + esc(lVal) + '" placeholder="0"></td>';
+        html += '<td><span id="b_amt_' + idx + '">0</span></td>';
+      }
+      html += '</tr>';
+    });
+    html += '</table>';
+
+    tableDiv.innerHTML = html;
+    saveBtn.style.display = 'block';
+
+    if (type === 'Milk Sale') {
+      items.forEach(function (name, idx) {
+        var rateInp = $('b_r_' + idx);
+        var lInp = $('b_l_' + idx);
+        var amtSpan = $('b_amt_' + idx);
+        function calc() { amtSpan.textContent = (num(rateInp.value) * num(lInp.value)).toFixed(2); }
+        if (rateInp) rateInp.oninput = calc;
+        if (lInp) lInp.oninput = calc;
+        calc();
+      });
+    }
+
+    panel._bulkItems = items;
+    panel._bulkType = type;
+  },
+  saveBulk: function () {
+    if (type !== 'Milk Production' && type !== 'Milk Sale') return;
+    var panel = $('bulkPanel');
+    if (!panel || !panel._bulkItems) return;
+    var date = $('date').value;
+    if (!date) { show('Pick a date first.', 'err'); return; }
+
+    var L = ui.effLists(), count = 0, hasAny = false;
+
+    panel._bulkItems.forEach(function (name, idx) {
+      if (type === 'Milk Production') {
+        var mInp = $('b_m_' + idx), eInp = $('b_e_' + idx);
+        var m = (mInp && mInp.value) ? mInp.value : '';
+        var e = (eInp && eInp.value) ? eInp.value : '';
+        if (!m && !e) return;
+          var entryObj = {
+            id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
+            morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
+            partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+          };
+          // If a synced record exists for this animal+date, set force flag
+          var synced = D.entries.some(function (r) {
+            return r[0] === date && r[1] === 'Milk Production' && r[2] === name;
+          });
+          if (synced) entryObj.force = true;
+          // Override or add - use first matching pending entry or append
+          var overrideKey = 'prod|' + date + '|' + name;
+          var existingIdx = Q.findIndex(function (x) { return ui.overrideKey(x) === overrideKey && x.status !== 'done'; });
+          if (existingIdx >= 0) {
+            // Check for conflict with synced data
+            if (!entryObj.force && D.entries.some(function (r) {
+              return r[0] === date && r[1] === 'Milk Production' && r[2] === name &&
+                ((r[4] !== 0 && r[4] !== '' && r[4] !== null) || (r[5] !== 0 && r[5] !== '' && r[5] !== null));
+            })) {
+              if (!confirm(name + ' at ' + date + ' has existing values. Replace?')) return;
+              entryObj.force = true;
+            }
+            Q[existingIdx] = entryObj;
+          } else {
+            Q.push(entryObj);
+          }
+          count++;
+        } else {
+        var lInp = $('b_l_' + idx), rInp = $('b_r_' + idx);
+        var l = (lInp && lInp.value) ? lInp.value : '';
+        if (!l) return;
+        hasAny = true;
+        var rate = (rInp && rInp.value) ? rInp.value : (L.rates[name] || '');
+        var entryObj = {
+          id: uid(), date: date, type: 'Milk Sale', animal: '', customer: name,
+          morning: '', evening: '', litres: l, rate: rate, amount: '', category: '', notes: '',
+          partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+        };
+        // Force update if a synced entry already exists for this customer+date
+        var synced = D.entries.some(function (r) {
+          return r[0] === date && r[1] === 'Milk Sale' && r[3] === name;
+        });
+        if (synced) entryObj.force = true;
+        // Override any pending entry for same key
+        var overrideKey = 'sale|' + date + '|' + name;
+        var existingIdx = ui.findPendingIdx(overrideKey);
+        if (existingIdx >= 0) Q[existingIdx] = entryObj;
+        else Q.push(entryObj);
+        count++;
+      }
+    });
+
+    if (!hasAny) { show('Enter at least one value.', 'err'); return; }
+    ui.afterSave(count + ' ' + (type === 'Milk Production' ? 'milk' : 'sale') + ' entry' + (count > 1 ? 's' : '') + ' saved.');
+  },
+
+  saveSingleEntry: function () {
+    if (!type) { show('Choose a type first.', 'err'); return; }
+    if (SIMPLE[type]) return ui.saveSimple();
+    var L = ui.effLists();
+    var base = {
+      date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
+      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+    };
+    F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
+    if (!base.date) { show('Pick a date.', 'err'); return; }
+    for (var i = 0; i < NEED[type].length; i++) {
+      if (!base[NEED[type][i]]) { show('Please fill: ' + NEED[type][i], 'err'); return; }
+    }
+    var list = [];
+    if (SPLIT[type]) {
+      L.partners.forEach(function (p, k) {
+        var amt = num($('f_sp' + k).value);
+        if (amt > 0) list.push(Object.assign({}, base, { id: uid(), amount: String(amt), partner: p }));
+      });
+      if (!list.length) { show('Enter the amount paid by at least one partner.', 'err'); return; }
+    } else {
+      list.push(Object.assign({}, base, { id: uid() }));
+    }
+    var e = list[0];
+    if (type === 'Milk Production') {
+      if (!e.morning && !e.evening) { show('Enter morning or evening litres.', 'err'); return; }
+      var s = ui.milkSlots(e.date, e.animal);
+      if ((e.morning !== '' && s.m !== '') || (e.evening !== '' && s.e !== '')) {
+        if (!confirm(e.animal + ' already has ' + (s.m !== '' ? 'Morning ' + s.m + ' L' : '') + (s.m !== '' && s.e !== '' ? ' and ' : '') + (s.e !== '' ? 'Evening ' + s.e + ' L' : '') + ' on ' + fd(e.date) + '. Replace?')) return;
+        e.force = true;
+      }
+    }
+    list.forEach(function (x) { Q.push(x); });
+    var msg = 'Saved.';
+    if (type === 'Milk Production') {
+      var tot = (num(e.morning) + num(e.evening)).toFixed(2);
+      msg = 'Saved ' + e.animal + ' ' + (e.morning && e.evening ? tot + ' L' : (e.morning ? 'morning ' + e.morning : 'evening ' + e.evening) + ' L.');
+    } else if (SPLIT[type]) {
+      var sum = 0;
+      list.forEach(function (x) { sum += num(x.amount); });
+      msg = 'Saved Rs ' + fmt(sum) + '.';
+      if (type === 'Animal Purchase' && e.animal && L.animals.indexOf(e.animal) < 0) {
+        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending' });
+        msg += ' Animal added.';
+      }
+    }
+    ui.afterSave(msg);
+  },
+  showBill: function () {
+    var a = $('f_litres'), b = $('f_rate');
+    $('bill').textContent = (type === 'Milk Sale' && a && b && a.value && b.value) ? 'Bill: Rs ' + fmt(a.value * b.value) : '';
+    var st = $('splitTot');
+    if (st) {
+      var tot = 0;
+      ui.effLists().partners.forEach(function (p, i) { tot += num($('f_sp' + i).value); });
+      st.textContent = tot ? 'Total: Rs ' + fmt(tot) : '';
+    }
+  },
+  milkSlots: function (date, animal) {
+    var s = { found: false, m: '', e: '' };
+    ui.rows().forEach(function (r) {
+      if (r.t === 'Milk Production' && r.a === animal && r.d === date) {
+        s.found = true;
+        if (r.m !== '' && r.m != null) s.m = r.m;
+        if (r.e !== '' && r.e != null) s.e = r.e;
+      }
+    });
+    return s;
+  },
+  milkSaleSlot: function (date, customer) {
+    var s = { found: false, l: '', r: '' };
+    ui.rows().forEach(function (r) {
+      if (r.t === 'Milk Sale' && r.c === customer && r.d === date) {
+        s.found = true;
+        if (r.l !== '' && r.l != null) s.l = r.l;
+        if (r.r !== '' && r.r != null) s.r = r.r;
+      }
+    });
+    return s;
+  },
+  findPendingIdx: function (key) {
+    for (var i = 0; i < Q.length; i++) {
+      if (Q[i].status !== 'done' && ui.overrideKey(Q[i]) === key) return i;
+    }
+    return -1;
+  },
+  milkStat: function () {
+    var a = $('f_animal');
+    if (type !== 'Milk Production' || !a || !a.value || !$('date').value) { $('mstat').textContent = ''; return; }
+    var s = ui.milkSlots($('date').value, a.value), dt = fd($('date').value);
+    $('mstat').textContent = s.found
+      ? a.value + ' on ' + dt + ': Morning ' + (s.m === '' ? 'not entered' : s.m + ' L') + ', Evening ' + (s.e === '' ? 'not entered yet' : s.e + ' L')
+      : 'No entry yet for ' + a.value + ' on ' + dt + '.';
+  },
+  overrideKey: function (r) {
+    if (r.t === 'Milk Sale') return 'sale|' + r.d + '|' + (r.c || '');
+    if (r.t === 'Milk Production') return 'prod|' + r.d + '|' + (r.a || '');
+    return null;
+  },
+  rows: function () {
+    var synced = D.entries.map(ui.toObj);
+    var pending = Q.filter(function (x) { return x.status !== 'done' && ui.isEntry(x); }).map(ui.qObj);
+    var overrideKeys = {};
+    pending.forEach(function (p) { var k = ui.overrideKey(p); if (k) overrideKeys[k] = true; });
+    var result = synced.filter(function (r) { var k = ui.overrideKey(r); return !k || !overrideKeys[k]; });
+    return result.concat(pending);
+  },
+  toObj: function (a) {
+    return { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13] };
+  },
+  qObj: function (x) {
+    return { d: x.date, t: x.type, a: x.animal, c: x.customer, m: x.morning, e: x.evening, l: x.litres, r: x.rate, amt: x.amount, cat: x.category, n: x.notes, p: x.partner, f: x.fat, u: x.by, q: 1 };
+  },
+  isEntry: function (x) { return !x.kind || x.kind === 'entry'; },
+  bill: function (r) { return Math.round(num(r.l) * num(r.r)); },
+  renderQueue: function () {
+    var items = Q.filter(function (x) { return x.status !== 'done'; });
+    if (!items.length) { $('queue').innerHTML = ''; return; }
+    $('queue').innerHTML = '<h4>Waiting to upload (' + items.length + ')</h4>' + items.map(function (x) {
+      var btns = '<button class="sm" onclick="ui.qDel(\'' + x.id + '\')">Remove</button>';
+      if (x.status === 'conflict') btns = '<button class="sm" onclick="ui.qReplace(\'' + x.id + '\')">Replace</button>' + btns;
+      return '<div class="qi ' + x.status + '">' + esc(ui.qLine(x)) + (x.err ? '<br><b>' + esc(x.err) + '</b>' : (x.status === 'pending' ? ' &#8987;' : '')) + '<div style="margin-top:6px;text-align:right">' + btns + '</div></div>';
+    }).join('');
+  },
+  qLine: function (x) {
+    if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
+    if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
+    var who = x.customer || x.animal || x.category || '',
+      qty = x.type === 'Milk Production' ? (num(x.morning) + num(x.evening)).toFixed(2) + ' L'
+        : x.type === 'Milk Sale' ? x.litres + ' L @ ' + x.rate
+        : (x.amount ? 'Rs ' + fmt(num(x.amount)) : '');
+    return fdm(x.date) + ' | ' + x.type + ' | ' + who + (x.partner ? ' (' + x.partner + ')' : '') + ' | ' + qty + (x.by ? ' | ' + x.by : '');
+  },
+  qDel: function (id) { Q = Q.filter(function (x) { return x.id !== id; }); kvSet('queue', Q); ui.renderAll(); },
+  qReplace: function (id) {
+    Q.forEach(function (x) { if (x.id === id) { x.force = true; x.status = 'pending'; x.err = ''; } });
+    kvSet('queue', Q); ui.renderAll(); backend.sync();
+  },
+  renderRecent: function () {
+    var r = ui.rows().slice(-8).reverse().map(function (x) {
+      var qty = x.t === 'Milk Production' ? (num(x.m) + num(x.e)).toFixed(2) + ' L'
+        : x.t === 'Milk Sale' ? x.l + ' L @ ' + x.r
+        : (x.amt ? 'Rs ' + fmt(num(x.amt)) : '');
+      return '<div class="rec">' + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '') + '</div>';
+    });
+    $('recent').innerHTML = r.join('') || 'No entries yet';
+  },
+  tab: function (w) {
+    $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
+    $('pgRep').style.display = w === 'R' ? 'block' : 'none';
+    $('pgCust').style.display = w === 'C' ? 'block' : 'none';
+    $('pgMed').style.display = w === 'M' ? 'block' : 'none';
+    $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
+    $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
+    $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
+    $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
+    if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
+    if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
+    if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
+  },
+  presetRange: function (k) {
+    var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
+    if (k === 'today') { a = b = n; }
+    else if (k === 'yest') { a = b = new Date(y, m, n.getDate() - 1); }
+    else if (k === 'month') { a = new Date(y, m, 1); b = new Date(y, m + 1, 0); }
+    else if (k === 'last') { a = new Date(y, m - 1, 1); b = new Date(y, m, 0); }
+    else { a = new Date(y, 0, 1); b = new Date(y, 11, 31); }
+    return [ymd(a), ymd(b)];
+  },
+  monthRange: function (v) { var p = v.split('-'); return [p[0] + '-' + p[1] + '-01', ymd(new Date(+p[0], +p[1], 0))]; },
+  setRange: function (a, b) { $('rf').value = a; $('rt').value = b; ui.loadReport(); },
+  rpreset: function (k) { var r = ui.presetRange(k); ui.setRange(r[0], r[1]); },
+  setCRange: function (a, b) { $('cf').value = a; $('ct').value = b; ui.loadCust(); },
+  cpreset: function (k) { var r = ui.presetRange(k); ui.setCRange(r[0], r[1]); },
+  setMedRange: function (a, b) { $('mf').value = a; $('mt').value = b; ui.loadMed(); },
+  mpreset: function (k) { var r = ui.presetRange(k); ui.setMedRange(r[0], r[1]); },
+  saveSimple: function () {
+    var v = function (id) { return $('f_' + id).value.trim(); };
+    var L = ui.effLists();
+    if (type === 'New Customer') {
+      var n = v('cname');
+      if (!n) { show('Enter the customer name.', 'err'); return; }
+      if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
+      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), status: 'pending' });
+      ui.afterSave('Customer "' + n + '" added.');
+    } else if (type === 'Medicine') {
+      var mname = v('medicine');
+      if (!mname) { show('Enter the medicine name.', 'err'); return; }
+      if (L.medicines.some(function (m) { return m.toLowerCase() === mname.toLowerCase(); })) { show('This medicine already exists.', 'err'); return; }
+      Q.push({ id: uid(), kind: 'medicine', name: mname, notes: v('notes'), status: 'pending' });
+      ui.afterSave('Medicine "' + mname + '" added.');
+    } else {
+      var t = v('atag');
+      if (!t) { show('Enter the animal tag.', 'err'); return; }
+      if (L.animals.some(function (a) { return a.toLowerCase() === t.toLowerCase(); })) { show('This animal already exists.', 'err'); return; }
+      Q.push({ id: uid(), kind: 'animal', tag: t, akind: $('f_akind').value, status: 'pending' });
+      ui.afterSave('Animal "' + t + '" added.');
+    }
+  },
+  afterSave: function (msg) {
+    kvSet('queue', Q);
+    show(msg + (navigator.onLine ? '' : ' (Stored on this phone. Uploads when online.)'), 'ok');
+    if (type === 'Milk Production' || type === 'Milk Sale') {
+      var panel = $('bulkPanel');
+      if (panel && panel._bulkItems) {
+        panel._bulkItems.forEach(function (name, idx) {
+          ['m', 'e', 'l', 'r'].forEach(function (suf) {
+            var el = $('b_' + suf + '_' + idx);
+            if (el) el.value = '';
+          });
+          var amt = $('b_amt_' + idx);
+          if (amt) amt.textContent = '0';
+        });
+      }
+    } else {
+      ui.fieldIds().forEach(function (id) { var el = $('f_' + id); if (el) el.value = ''; });
+    }
+    ui.renderAll();
+    // Sync in background - UI already shows accurate local values immediately
+    backend.sync();
+  },
+  saveEntry: function () {
+    if (!type) { show('Choose a type first.', 'err'); return; }
+    if (SIMPLE[type]) return ui.saveSimple();
+    if (type === 'Milk Production' || type === 'Milk Sale') {
+      if (ui._bulkMode) return ui.saveBulk();
+      return ui.saveSingleEntry();
+    }
+    var L = ui.effLists();
+    var base = {
+      date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
+      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+    };
+    F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
+    if (!base.date) { show('Pick a date.', 'err'); return; }
+    for (var i = 0; i < NEED[type].length; i++) {
+      if (!base[NEED[type][i]]) { show('Please fill: ' + NEED[type][i], 'err'); return; }
+    }
+    var list = [];
+    if (SPLIT[type]) {
+      L.partners.forEach(function (p, k) {
+        var amt = num($('f_sp' + k).value);
+        if (amt > 0) list.push(Object.assign({}, base, { id: uid(), amount: String(amt), partner: p }));
+      });
+      if (!list.length) { show('Enter the amount paid by at least one partner.', 'err'); return; }
+    } else {
+      list.push(Object.assign({}, base, { id: uid() }));
+    }
+    var e = list[0];
+    if (type === 'Milk Production') {
+      if (!e.morning && !e.evening) { show('Enter morning or evening litres.', 'err'); return; }
+      var s = ui.milkSlots(e.date, e.animal);
+      if ((e.morning !== '' && s.m !== '') || (e.evening !== '' && s.e !== '')) {
+        if (!confirm(e.animal + ' already has ' + (s.m !== '' ? 'Morning ' + s.m + ' L' : '') + (s.m !== '' && s.e !== '' ? ' and ' : '') + (s.e !== '' ? 'Evening ' + s.e + ' L' : '') + ' on ' + fd(e.date) + '. Replace?')) return;
+        e.force = true;
+      }
+    }
+    // Offline data corrections: override any pending entry for the same record instead of duplicating
+    list.forEach(function (x) {
+      var key = ui.overrideKey(x);
+      if (key) {
+        for (var i = 0; i < Q.length; i++) {
+          if (Q[i].id !== x.id && Q[i].status !== 'done' && ui.overrideKey(Q[i]) === key) {
+            Q[i] = x;
+            x = null; break;
+          }
+        }
+      }
+      if (x) Q.push(x);
+    });
+    var msg = 'Saved.';
+    if (type === 'Milk Production') {
+      var tot = (num(e.morning) + num(e.evening)).toFixed(2);
+      msg = 'Saved ' + e.animal + ' ' + (e.morning && e.evening ? tot + ' L' : (e.morning ? 'morning ' + e.morning : 'evening ' + e.evening) + ' L.');
+    } else if (SPLIT[type]) {
+      var sum = 0;
+      list.forEach(function (x) { sum += num(x.amount); });
+      msg = 'Saved Rs ' + fmt(sum) + '.';
+      if (type === 'Animal Purchase' && e.animal && L.animals.indexOf(e.animal) < 0) {
+        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending' });
+        msg += ' Animal added.';
+      }
+    }
+    ui.afterSave(msg);
+  },
+  balances: function (upTo) {
+    var M = {};
+    ui.custs().forEach(function (c) { M[c[0]] = { n: c[0], bal: num(c[3]) }; });
+    ui.rows().forEach(function (r) {
+      var c = M[r.c];
+      if (!c || r.d > upTo) return;
+      if (r.t === 'Milk Sale') c.bal += ui.bill(r);
+      else if (r.t === 'Payment Received') c.bal -= num(r.amt);
+    });
+    return M;
+  },
+  report: function (from, to) {
+    var R = {
+      milk: 0, soldL: 0, sales: 0, paid: 0, exp: 0, animalSales: 0, animalBuy: 0, invest: 0,
+      byPartner: {}, byUser: {}, byAnimal: {}, byDay: {}, byCust: {}, byCat: {},
+      entries: [], count: 0, pending: 0, pendList: []
+    };
+    ui.rows().forEach(function (r) {
+      if (r.d < from || r.d > to) return;
+      var t = r.t, amt = num(r.amt), text = '', who = r.c || r.a || r.cat || '';
+      R.count++;
+      if (r.u) R.byUser[r.u] = (R.byUser[r.u] || 0) + 1;
+      if ((t === 'Expense' || t === 'Animal Purchase' || t === 'Investment') && r.p) {
+        var bp = R.byPartner[r.p] || (R.byPartner[r.p] = { inv: 0, exp: 0 });
+        if (t === 'Expense') bp.exp += amt; else bp.inv += amt;
+      }
+      if (t === 'Milk Production') {
+        var m = num(r.m), e = num(r.e);
+        var a = R.byAnimal[r.a] || (R.byAnimal[r.a] = { m: 0, e: 0 });
+        a.m += m; a.e += e;
+        var dd = R.byDay[r.d] || (R.byDay[r.d] = { m: 0, e: 0 });
+        dd.m += m; dd.e += e;
+        R.milk += m + e; text = (m + e).toFixed(2) + ' L';
+      } else if (t === 'Milk Sale') {
+        var l = num(r.l), b = ui.bill(r);
+        R.soldL += l; R.sales += b;
+        var c = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0 });
+        c.l += l; c.b += b; text = l + ' L @ ' + r.r + ' = Rs ' + b;
+      } else if (t === 'Payment Received') {
+        R.paid += amt;
+        var c2 = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0 });
+        c2.p += amt; text = 'Rs ' + amt;
+      } else if (t === 'Expense') {
+        R.exp += amt;
+        var k = r.cat || 'Other';
+        R.byCat[k] = (R.byCat[k] || 0) + amt; text = 'Rs ' + amt;
+      } else if (t === 'Animal Sale') { R.animalSales += amt; text = 'Rs ' + amt; }
+      else if (t === 'Animal Purchase') { R.animalBuy += amt; text = 'Rs ' + amt; }
+      else if (t === 'Investment') { R.invest += amt; text = 'Rs ' + amt; }
+      R.entries.push({ d: fdm(r.d), t: t, who: who, text: text, p: r.p || '', u: r.u || '', q: r.q });
+    });
+    R.entries.reverse();
+    R.entries = R.entries.slice(0, 300);
+    var B = ui.balances('9999-12-31');
+    Object.keys(B).forEach(function (k) {
+      if (B[k].bal > 0) { R.pending += B[k].bal; R.pendList.push({ n: k, v: B[k].bal }); }
+    });
+    R.pendList.sort(function (a, b) { return b.v - a.v; });
+    R.profit = R.sales + R.animalSales - R.exp;
+    return R;
+  },
+  sortObj: function (o) {
+    return Object.keys(o).sort(function (a, b) {
+      return (o[b].b !== undefined ? o[b].b : o[b]) - (o[a].b !== undefined ? o[a].b : o[a]);
+    });
+  },
+  loadReport: function () {
+    var a = $('rf').value, b = $('rt').value;
+    if (!a || !b) return;
+    var R = ui.report(a, b);
+    var h = '<div class="cards">' +
+      ui.card('Milk produced', R.milk.toFixed(1) + ' L') +
+      ui.card('Milk sold', R.soldL.toFixed(1) + ' L') +
+      ui.card('Milk sales', 'Rs ' + fmt(R.sales)) +
+      ui.card('Payments received', 'Rs ' + fmt(R.paid)) +
+      ui.card('Expenses', 'Rs ' + fmt(R.exp), 'neg') +
+      ui.card('Animal sales', 'Rs ' + fmt(R.animalSales)) +
+      ui.card('Operating profit', 'Rs ' + fmt(R.profit), R.profit >= 0 ? 'pos' : 'neg') +
+      ui.card('Entries in period', R.count) +
+      ui.card('Total investment', 'Rs ' + fmt(R.animalBuy + R.invest)) +
+      ui.card('Pending from customers', 'Rs ' + fmt(R.pending), R.pending > 0 ? 'neg' : 'pos') +
+      '</div>';
+
+    // Group animals by kind for Milk Per Animal report
+    var animalKinds = D.lists.animalKinds || {};
+    var byKind = {};
+    Object.keys(R.byAnimal).forEach(function (k) {
+      var kind = (animalKinds[k] || '').toLowerCase();
+      var key = kind ? kind : 'Other';
+      if (!byKind[key]) byKind[key] = [];
+      byKind[key].push(k);
+    });
+    var kindOrder = ['cow', 'buffalo', 'goat', 'heifer', 'calf', 'bull', 'other'];
+    var kinds = Object.keys(byKind).sort(function (a, b) {
+      var ia = kindOrder.indexOf(a), ib = kindOrder.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1; if (ib >= 0) return 1;
+      return natSort(a, b);
+    });
+    var allTM = 0, allTE = 0;
+    var kindHtml = '';
+    kinds.forEach(function (kindName) {
+      var items = byKind[kindName].sort(natSort);
+      var km = 0, ke = 0, rows = [];
+      items.forEach(function (k) {
+        var v = R.byAnimal[k];
+        km += v.m; ke += v.e;
+        rows.push([esc(k), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)]);
+      });
+      rows.push(['<b>' + kindName.toUpperCase() + ' Total</b>', '<b>' + km.toFixed(2) + '</b>', '<b>' + ke.toFixed(2) + '</b>', '<b>' + (km + ke).toFixed(2) + '</b>']);
+      allTM += km; allTE += ke;
+      kindHtml += '<h4>' + kindName.charAt(0).toUpperCase() + kindName.slice(1) + 's (' + items.length + ' animal' + (items.length > 1 ? 's' : '') + ')</h4>' +
+        ui.tbl(['Animal Tag', 'Morning (L)', 'Evening (L)', 'Total (L)'], rows);
+    });
+    kindHtml += '<h4><b>GRAND TOTAL - All Animals</b></h4>' +
+      ui.tbl(['', '<b>Total Morning</b>', '<b>Total Evening</b>', '<b>Grand Total</b>'],
+        [['', '<b>' + allTM.toFixed(2) + ' L</b>', '<b>' + allTE.toFixed(2) + ' L</b>', '<b>' + (allTM + allTE).toFixed(2) + ' L</b>']]);
+    h += '<h4>Milk Per Animal (by Type)</h4>' + kindHtml;
+
+    var dk = Object.keys(R.byDay).sort().reverse();
+    h += '<h4>Milk by day</h4>' + ui.tbl(['Date', 'Morning', 'Evening', 'Total'],
+      dk.map(function (k) {
+        var v = R.byDay[k];
+        return [k.slice(8) + '-' + k.slice(5, 7), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)];
+      }));
+
+    h += '<h4>Customers in this period</h4>' + ui.tbl(['Customer', 'Litres', 'Billed', 'Paid'],
+      ui.sortObj(R.byCust).map(function (k) {
+        var c = R.byCust[k];
+        return [esc(k || '-'), c.l.toFixed(1), fmt(c.b), fmt(c.p)];
+      }));
+
+    h += '<h4>Expenses by category</h4>' + ui.tbl(['Category', 'Rs'],
+      ui.sortObj(R.byCat).map(function (k) { return [esc(k), fmt(R.byCat[k])]; }));
+
+    var pk = Object.keys(R.byPartner), pi = 0, pe = 0;
+    var prow = pk.map(function (k) {
+      var v = R.byPartner[k];
+      pi += v.inv; pe += v.exp;
+      return [esc(k), fmt(v.inv), fmt(v.exp), fmt(v.inv + v.exp)];
+    });
+    if (prow.length > 1) prow.push(['<b>Total</b>', '<b>' + fmt(pi) + '</b>', '<b>' + fmt(pe) + '</b>', '<b>' + fmt(pi + pe) + '</b>']);
+    h += '<h4>Partner contributions</h4>' + ui.tbl(['Partner', 'Invested', 'Expenses', 'Total'], prow);
+
+    h += '<h4>Customers who owe now</h4>' + ui.tbl(['Customer', 'Rs'],
+      R.pendList.map(function (x) { return [esc(x.n), fmt(x.v)]; }));
+
+    var uk = Object.keys(R.byUser);
+    if (uk.length) h += '<h4>Entries by person</h4>' + ui.tbl(['Name', 'Entries'],
+      uk.map(function (k) { return [esc(k), R.byUser[k]]; }));
+
+    h += '<h4>All entries in this period</h4>' + ui.tbl(['Date', 'Type', 'Who', 'Detail', 'Partner', 'By'],
+      R.entries.map(function (e) {
+        return [e.d, esc(e.t), esc(e.who), esc(e.text) + (e.q ? ' &#8987;' : ''), esc(e.p), esc(e.u)];
+      }));
+
+    $('rep').innerHTML = h;
+    $('stamp').textContent = ui.ageText();
+  },
+  card: function (label, val, cls) {
+    return '<div class="card"><small>' + label + '</small><b class="' + (cls || '') + '">' + val + '</b></div>';
+  },
+  tbl: function (head, rws) {
+    if (!rws.length) return '<div class="rec">Nothing in this period</div>';
+    return '<table><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+      rws.map(function (r) {
+        return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table>';
+  },
+  ageText: function () {
+    if (!D || !D.at) return 'No data downloaded yet - connect once to download your data.';
+    var days = Math.floor((Date.now() - D.at) / 86400000);
+    return (online ? 'Live' : 'Offline copy') + ' - data from ' + new Date(D.at).toLocaleString() +
+      (days >= 1 && !online ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ' old - connect to refresh)' : '');
+  },
+  statement: function (name, from, to) {
+    var cu = ui.custs().filter(function (c) { return c[0] === name; })[0] || [];
+    var S = {
+      name: name, from: from, to: to,
+      phone: cu[1] || '', address: cu[2] || '',
+      opening: num(cu[3]), prev: 0, litres: 0, billed: 0, received: 0, rows: []
+    };
+    var prev = S.opening, tmp = [];
+    ui.rows().forEach(function (r, i) {
+      if (r.c !== name) return;
+      var b = 0, p = 0, l = 0, desc = '';
+      if (r.t === 'Milk Sale') { l = num(r.l); b = ui.bill(r); desc = l + ' L @ ' + r.r; }
+      else if (r.t === 'Payment Received') { p = num(r.amt); desc = 'Payment' + (r.n ? ' - ' + r.n : ''); }
+      else return;
+      if (r.d > to) return;
+      if (r.d < from) { prev += b - p; return; }
+      tmp.push({ k: r.d, i: i, d: fdm(r.d) + '-' + r.d.slice(2, 4), desc: desc, b: b, p: p, l: l });
+    });
+    tmp.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
+    var bal = prev;
+    tmp.forEach(function (x) {
+      bal += x.b - x.p;
+      S.litres += x.l; S.billed += x.b; S.received += x.p;
+      S.rows.push({ d: x.d, desc: x.desc, bill: x.b, pay: x.p, bal: bal });
+    });
+    S.prev = prev; S.due = prev + S.billed - S.received;
+    return S;
+  },
+  summary: function (from, to) {
+    var M = {};
+    ui.custs().forEach(function (c) { M[c[0]] = { n: c[0], l: 0, b: 0, p: 0, bal: num(c[3]) }; });
+    ui.rows().forEach(function (r) {
+      var c = M[r.c];
+      if (!c) return;
+      var b = 0, p = 0, l = 0;
+      if (r.t === 'Milk Sale') { l = num(r.l); b = ui.bill(r); }
+      else if (r.t === 'Payment Received') { p = num(r.amt); }
+      else return;
+      if (r.d > to) return;
+      c.bal += b - p;
+      if (r.d >= from) { c.l += l; c.b += b; c.p += p; }
+    });
+    return Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return b.bal - a.bal; });
+  },
+  loadCust: function () {
+    var a = $('cf').value, b = $('ct').value, n = $('csel').value;
+    if (!a || !b) return;
+    ST = null;
+    if (!n) {
+      var tl = 0, tb = 0, tp = 0, tbal = 0;
+      var tr = ui.summary(a, b).map(function (c) {
+        tl += c.l; tb += c.b; tp += c.p; tbal += c.bal;
+        return [esc(c.n), c.l.toFixed(1), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
+      });
+      if (tr.length) tr.push(['<b>Total</b>', '<b>' + tl.toFixed(1) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
+      $('crep').innerHTML = '<div class="who"><b>All customers</b><br>' + fd(a) + ' to ' + fd(b) + '<br><small>Balance = what the customer owes at the end of this period.</small></div><h4>Summary</h4>' + ui.tbl(['Customer', 'Litres', 'Billed', 'Paid', 'Balance'], tr);
+    } else {
+      var S = ST = ui.statement(n, a, b);
+      var h = '<div class="who"><b>' + esc(S.name) + '</b><br>' +
+        (S.phone ? 'Phone: ' + esc(S.phone) + '<br>' : '') +
+        (S.address ? 'Address: ' + esc(S.address) + '<br>' : '') +
+        'Statement: ' + fd(S.from) + ' to ' + fd(S.to) + '</div>' +
+        '<div class="cards">' +
+        ui.card('Previous balance', 'Rs ' + fmt(S.prev)) +
+        ui.card('Milk bought', S.litres.toFixed(1) + ' L') +
+        ui.card('Billed in period', 'Rs ' + fmt(S.billed)) +
+        ui.card('Received in period', 'Rs ' + fmt(S.received)) +
+        ui.card('Balance due', 'Rs ' + fmt(S.due), S.due > 0 ? 'neg' : 'pos') +
+        '</div>';
+      h += '<h4>Statement</h4>' + ui.tbl(['Date', 'Detail', 'Bill', 'Paid', 'Balance'],
+        S.rows.map(function (r) {
+          return [r.d, esc(r.desc), r.bill ? fmt(r.bill) : '', r.pay ? fmt(r.pay) : '', fmt(r.bal)];
+        }));
+      h += '<button class="wa" onclick="ui.waSend()">Send summary on WhatsApp</button>';
+      h += ' <button class="save" onclick="ui.exportCustomerPDF()">Download Statement PDF</button>';
+      $('crep').innerHTML = h;
+    }
+    $('cstamp').textContent = ui.ageText();
+  },
+  loadMed: function () {
+    var a = $('mf').value, b = $('mt').value;
+    if (!a || !b) return;
+    var meds = (D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
+    Q.forEach(function (x) {
+      if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; }))
+        meds.push([x.name, x.notes || '']);
+    });
+    meds.sort(function (x, y) { return natSort(x[0], y[0]); });
+    var h = '<div class="who"><b>Medicines (' + meds.length + ')</b><br>Period: ' + fd(a) + ' to ' + fd(b) + '</div>';
+    h += '<h4>Medicine List</h4>' + ui.tbl(['Medicine', 'Used For'],
+      meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
+    $('mrep').innerHTML = h;
+    $('mstamp').textContent = ui.ageText();
+  },
+  waSend: function () {
+    var S = ST;
+    if (!S) return;
+    var t = '*Statement - ' + S.name + '*\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
+      '\nPrevious balance: Rs ' + fmt(S.prev) +
+      '\nMilk: ' + S.litres.toFixed(1) + ' L = Rs ' + fmt(S.billed) +
+      '\nPayments received: Rs ' + fmt(S.received) +
+      '\n*Balance due: Rs ' + fmt(S.due) + '*\n\nThank you.';
+    var ph = String(S.phone || '').replace(/\D/g, '');
+    if (ph.charAt(0) === '0') ph = '92' + ph.slice(1);
+    else if (ph.length === 10 && ph.charAt(0) === '3') ph = '92' + ph;
+    window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
+  },
+  exportPDF: function () {
+    if (!CFG) { show('Not connected.', 'err'); return; }
+    var from = $('rf').value || '', to = $('rt').value || '';
+    backend.raw(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'exportpdf', from: from, to: to })
+    }).then(function (txt) {
+      try {
+        var d = JSON.parse(txt);
+        if (d.ok && d.url) { window.open(d.url, '_blank'); }
+        else { show('Export failed: ' + ((d && d.error) || 'unknown'), 'err'); }
+      } catch (e) {
+        show('Export failed: invalid response', 'err');
+      }
+    }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
+  },
+  exportCustomerPDF: function () {
+    if (!CFG) { show('Not connected.', 'err'); return; }
+    var n = $('csel').value;
+    if (!n) { show('Select a customer first.', 'err'); return; }
+    var from = $('cf').value || '', to = $('ct').value || '';
+    backend.raw(CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: CFG.key, action: 'exportcustpdf', customer: n, from: from, to: to })
+    }).then(function (txt) {
+      try {
+        var d = JSON.parse(txt);
+        if (d.ok && d.url) { window.open(d.url, '_blank'); }
+        else { show('Export failed: ' + ((d && d.error) || 'unknown'), 'err'); }
+      } catch (e) {
+        show('Export failed: invalid response', 'err');
+      }
+    }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
+  },
+  saveCfg: function () {
+    var url = $('s_url').value.trim();
+    var key = $('s_key').value.trim();
+    var name = $('s_name').value.trim();
+    if (!url || !key || !name) { $('s_msg').textContent = 'Enter the link, key and your name.'; return; }
+    if (url.indexOf('/exec') < 0) { $('s_msg').textContent = 'The link must end with /exec'; return; }
+    CFG = { url: url, key: key, name: name };
+    $('s_msg').textContent = 'Connecting...';
+    kvSet('cfg', CFG).then(function () {
+      return backend.api(CFG.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: CFG.key, action: 'sync' })
+      });
+    }).then(function (d) {
+      if (!d || !d.ok) {
+        $('s_msg').textContent = 'Could not connect: ' + ((d && d.error) || 'unknown') +
+          '. Check the key and that the web app access is set to "Anyone".';
+        return;
+      }
+      ui.applySync(d).then(function () { ui.openApp(); });
+    }).catch(function (e) {
+      $('s_msg').textContent = 'Could not connect: ' + (e.message || e) +
+        '  —  Make sure Deploy > Manage deployments uses "Execute as: Me" and "Who has access: Anyone".';
+    });
+  },
+  applySync: function (d) {
+    D = { lists: d.lists, entries: d.entries, customers: d.customers, at: Date.now() };
+    return kvSet('data', D);
+  },
+  sync: function () { backend.sync(); }
+};
+
+/* ==================== BACKEND ==================== */
+var backend = {
+  /* JSON call. Uses only simple-request headers (no preflight). */
+  api: function (path, opts) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, 30000);
+    return fetch(path, Object.assign({ signal: c.signal, redirect: 'follow' }, opts || {}))
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }, function (e) {
+        clearTimeout(t);
+        throw new Error(e && e.name === 'AbortError' ? 'Timed out — check your internet' : 'Network error');
+      })
+      .then(function (txt) {
+        try { return JSON.parse(txt); }
+        catch (e) {
+          if (txt && txt.indexOf('<html') > -1) throw new Error('Google returned a login page — set web app access to "Anyone"');
+          throw new Error('Server did not return JSON');
+        }
+      });
+  },
+  /* Raw text call, used for CSV export. */
+  raw: function (path, opts) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, 30000);
+    return fetch(path, Object.assign({ signal: c.signal, redirect: 'follow' }, opts || {}))
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }, function (e) {
+        clearTimeout(t);
+        throw new Error(e && e.name === 'AbortError' ? 'Timed out' : 'Network error');
+      });
+  },
+  sync: function () {
+    if (busy || !CFG || !D) return;
+    busy = true;
+    ui.setStat();
+    (async function () {
+      for (var i = 0; i < Q.length; i++) {
+        var it = Q[i];
+        if (it.status !== 'pending') continue;
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : 'save';
+        try {
+          var res = await backend.api(CFG.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ key: CFG.key, action: act, entry: it })
+          });
+          if (res.ok) { it.status = 'done'; }
+          else if (res.error === 'bad key' || res.error === 'unauthorized') { throw new Error('Wrong secret key. Tap ⚙ to fix.'); }
+          else if (res.conflict) { it.status = 'conflict'; it.err = res.error; }
+          else { it.status = 'error'; it.err = res.error || 'Error'; }
+        } catch (e) {
+          throw e;
+        }
+      }
+      Q = Q.filter(function (x) { return x.status !== 'done'; });
+      await kvSet('queue', Q);
+      var d = await backend.api(CFG.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: CFG.key, action: 'sync' })
+      });
+      if (!d.ok) throw new Error(d.error === 'bad key' ? 'Wrong secret key' : (d.error || 'sync failed'));
+      await ui.applySync(d);
+      online = true;
+      lastErr = '';
+    })().catch(function (e) {
+      online = false;
+      lastErr = e.message || String(e);
+    }).then(function () {
+      busy = false;
+      ui.setStat();
+      ui.renderAll();
+    });
+  }
+};
+
+/* ==================== INIT ==================== */
+initStore().then(function (mode) {
+  if (mode === 'memory') {
+    banner('Storage is blocked in this browser, so data will not be saved between sessions. Open the site in Chrome (not an in-app browser) and turn off private/incognito mode.');
+  } else if (mode === 'local') {
+    banner('Using basic storage. Data is saved, but the app can store less than with full storage.');
+  }
+  return Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue')]);
+}).then(function (v) {
+  CFG = v[0] || null;
+  D = v[1] || EMPTY;
+  Q = v[2] || [];
+  if (!CFG || !CFG.name) { ui.showSetup(); return; }
+  ui.openApp();
+  backend.sync();
+}).catch(function (e) {
+  banner('Startup error: ' + (e && e.message ? e.message : e));
+});
+
+/* Pull-to-refresh */
+var startY = 0;
+document.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', function (e) {
+  var y = e.changedTouches[0].clientY;
+  if (y - startY > 100 && window.scrollY === 0) {
+    var el = $('pull-to-refresh');
+    el.style.display = 'block';
+    backend.sync();
+    setTimeout(function () { el.style.display = 'none'; }, 1200);
+  }
+}, { passive: true });
+
+window.addEventListener('online', function () { ui.setStat(); backend.sync(); });
+window.addEventListener('offline', function () { ui.setStat(); });
+setInterval(function () { if (!document.hidden) backend.sync(); }, 30000);
+
+/* Wire up */
+$('s_go').onclick = ui.saveCfg;
+$('s_show').onclick = function () {
+  var inp = $('s_key');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+};
+$('tabE').onclick = function () { ui.tab('E'); };
+$('tabR').onclick = function () { ui.tab('R'); };
+$('tabC').onclick = function () { ui.tab('C'); };
+$('tabM').onclick = function () { ui.tab('M'); };
+$('save').onclick = ui.saveEntry;
+$('bulkSave').onclick = ui.saveBulk;
+$('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
+
+Array.prototype.forEach.call(document.querySelectorAll('.rchip'), function (c) {
+  c.onclick = function () { ui.rpreset(c.getAttribute('data-p')); };
+});
+$('mpick').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setRange(r[0], r[1]);
+};
+$('rf').onchange = $('rt').onchange = function () {
+  if ($('rf').value && $('rt').value) ui.loadReport();
+};
+
+Array.prototype.forEach.call(document.querySelectorAll('.cchip'), function (c) {
+  c.onclick = function () { ui.cpreset(c.getAttribute('data-p')); };
+});
+$('cm').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setCRange(r[0], r[1]);
+};
+$('cf').onchange = $('ct').onchange = function () {
+  if ($('cf').value && $('ct').value) ui.loadCust();
+};
+$('csel').onchange = function () {
+  if ($('cf').value && $('ct').value) ui.loadCust();
+};
+
+Array.prototype.forEach.call(document.querySelectorAll('.mchip'), function (c) {
+  c.onclick = function () { ui.mpreset(c.getAttribute('data-p')); };
+});
+$('mm').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setMedRange(r[0], r[1]);
+};
+$('mf').onchange = $('mt').onchange = function () {
+  if ($('mf').value && $('mt').value) ui.loadMed();
+};
+</script>
+</body>
+</html>
