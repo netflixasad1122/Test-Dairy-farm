@@ -84,7 +84,7 @@
 <header>
   <b>Dairy Farm</b>
   <span id="stat" onclick="ui.sync()">...</span>
-  <span id="sheetSwitcher" onclick="ui.showSheets()">Select Year</span>
+  <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
   <span id="gear" onclick="ui.showSetup()">&#9881;</span>
 </header>
 
@@ -116,6 +116,7 @@
   <div class="tab" id="tabR">Report</div>
   <div class="tab" id="tabC">Customers</div>
   <div class="tab" id="tabM">Medicine</div>
+  <div class="tab" id="tabY">Years</div>
 </div>
 
 <main id="pgEnter">
@@ -212,21 +213,31 @@
     <div id="medMsg" style="margin-top:10px"></div>
   </div>
 
-  <div class="chips" style="margin-bottom:10px">
-    <div class="chip mchip" data-p="today">Today</div>
-    <div class="chip mchip" data-p="month">This Month</div>
-    <div class="chip mchip" data-p="last">Last Month</div>
-    <div class="chip mchip" data-p="year">This Year</div>
-  </div>
-  <label>Pick a month</label>
-  <input type="month" id="mm">
-  <div class="row2">
-    <div><label>Custom from</label><input type="date" id="mf"></div>
-    <div><label>Custom to</label><input type="date" id="mt"></div>
-  </div>
+  <h4 style="margin-top:0">Medicine List</h4>
+  <input type="text" id="medSearch" placeholder="Search medicine or use..." oninput="ui.filterMed()" style="margin-bottom:10px;">
   <div class="stamp" id="mstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
   <div id="mrep"></div>
+</main>
+
+<main id="pgYear" style="display:none">
+  <h4 style="margin-top:0">Manage Year Spreadsheets</h4>
+  <div id="yearContent">
+    <p>Connect and switch between your different yearly spreadsheets.</p>
+    <div id="yearList"></div>
+
+    <div class="setup-card" style="margin-top:16px;">
+      <h3>Add A New Year Sheet</h3>
+      <label>Year (e.g. 2026)</label>
+      <input type="text" id="y_year" placeholder="2026">
+      <label>Web App URL (ends with /exec)</label>
+      <input type="url" id="y_url" placeholder="https://script.google.com/macros/s/.../exec">
+      <label>Secret Key</label>
+      <input type="text" id="y_key" placeholder="API Secret Key">
+      <button class="save" id="y_add" style="margin-top:12px;">Save Year Deployment</button>
+      <div id="y_msg" style="margin-top:8px;"></div>
+    </div>
+  </div>
 </main>
 </div>
 
@@ -245,7 +256,6 @@ var F = {
   'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
   'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
-  'Medicine': [['medicine','Medicine name','txt'],['notes','What is it for','txt']],
   'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num']],
   'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
 };
@@ -289,22 +299,16 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 function natSort(a, b) {
-  var re = /(\d+)/g;
-  var pa = String(a).match(re) || [], pb = String(b).match(re) || [];
-  var i = 0;
-  while (i < pa.length || i < pb.length) {
-    var va = pa[i] !== undefined ? pa[i] : null;
-    var vb = pb[i] !== undefined ? pb[i] : null;
-    if (va === null) return -1;
-    if (vb === null) return 1;
-    var na = Number(va), nb = Number(vb);
-    if (!isNaN(na) && !isNaN(nb)) {
-      if (na !== nb) return na - nb;
-    } else if (va < vb) return -1;
-    else if (va > vb) return 1;
-    i++;
+  var ax = [], bx = [];
+  String(a).replace(/(\d+)|(\D+)/g, function(_, $1, $2) { ax.push([$1 || Infinity, $2 || ""]); });
+  String(b).replace(/(\d+)|(\D+)/g, function(_, $1, $2) { bx.push([$1 || Infinity, $2 || ""]); });
+  while (ax.length && bx.length) {
+    var av = ax.shift();
+    var bv = bx.shift();
+    var d = (av[0] - bv[0]) || av[1].localeCompare(bv[1]);
+    if (d) return d;
   }
-  return 0;
+  return ax.length - bx.length;
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -594,10 +598,11 @@ var ui = {
     var container = $('customerSelectionContent');
     var listDiv = $('selectedCustomersList');
     var L = ui.effLists();
-    var customers = L.customers.slice();
+    // Sort customers naturally
+    var customers = L.customers.slice().sort(natSort);
 
     if (selectedCustomers.size > 0) {
-      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedCustomers).join(', ');
+      listDiv.innerHTML = '<b>Selected:</b> ' + Array.from(selectedCustomers).sort(natSort).join(', ');
     } else {
       listDiv.innerHTML = '';
     }
@@ -1037,13 +1042,16 @@ var ui = {
     $('pgRep').style.display = w === 'R' ? 'block' : 'none';
     $('pgCust').style.display = w === 'C' ? 'block' : 'none';
     $('pgMed').style.display = w === 'M' ? 'block' : 'none';
+    $('pgYear').style.display = w === 'Y' ? 'block' : 'none';
     $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
     $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
     $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
     $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
+    $('tabY').className = 'tab' + (w === 'Y' ? ' on' : '');
+    if (w === 'Y') ui.loadYears();
     if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
-    if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
+    if (w === 'M') { ui.loadMed(); }
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1554,19 +1562,80 @@ var ui = {
     $('cstamp').textContent = ui.ageText();
   },
   loadMed: function () {
-    var a = $('mf').value, b = $('mt').value;
-    if (!a || !b) return;
     var meds = (D.lists && D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
     Q.forEach(function (x) {
       if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; }))
         meds.push([x.name, x.notes || '']);
     });
     meds.sort(function (x, y) { return natSort(x[0], y[0]); });
-    var h = '<div class="who"><b>Medicines (' + meds.length + ')</b><br>Period: ' + fd(a) + ' to ' + fd(b) + '</div>';
-    h += '<h4>Medicine List</h4>' + ui.tbl(['Medicine', 'Used For'],
-      meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
-    $('mrep').innerHTML = h;
+    ui._meds = meds;
+    ui.renderMedList(meds);
     $('mstamp').textContent = ui.ageText();
+  },
+  renderMedList: function (list) {
+    var h = '<h4>Medicine List (' + list.length + ')</h4>' + ui.tbl(['Medicine', 'Used For'],
+      list.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
+    $('mrep').innerHTML = h;
+  },
+  filterMed: function () {
+    var q = $('medSearch').value.toLowerCase();
+    if (!ui._meds) return;
+    var filtered = ui._meds.filter(function(m) {
+        return m[0].toLowerCase().indexOf(q) > -1 || m[1].toLowerCase().indexOf(q) > -1;
+    });
+    ui.renderMedList(filtered);
+  },
+  loadYears: function() {
+    kvGet('deps').then(function(deps) {
+      deps = deps || [];
+      var h = '<div class="cards">';
+      deps.forEach(function(d, i) {
+          var active = CFG && CFG.url === d.url;
+          h += '<div class="card" style="border-left: 4px solid '+(active ? '#1f6140' : '#ccc')+'">';
+          h += '<small>'+esc(d.year)+'</small><b>'+esc(d.url.split('/')[5].slice(0,10))+'...</b>';
+          h += '<div style="margin-top:8px">';
+          h += '<button class="sm '+(active?'on':'')+'" onclick="ui.switchDep('+i+')">'+(active?'Active':'Switch')+'</button>';
+          h += '<button class="sm" style="color:#b33" onclick="ui.delDep('+i+')">Delete</button>';
+          h += '</div></div>';
+      });
+      if (!deps.length) h += '<div class="rec">No deployments added yet.</div>';
+      h += '</div>';
+      $('yearList').innerHTML = h;
+    });
+  },
+  addDep: function() {
+      var y = $('y_year').value.trim();
+      var u = $('y_url').value.trim();
+      var k = $('y_key').value.trim();
+      if (!y || !u || !k) { $('y_msg').textContent = "Fill all fields."; return; }
+      kvGet('deps').then(function(deps) {
+          deps = deps || [];
+          deps.push({ year: y, url: u, key: k });
+          return kvSet('deps', deps);
+      }).then(function() {
+          $('y_year').value = ''; $('y_url').value = ''; $('y_key').value = '';
+          $('y_msg').textContent = "Added!";
+          setTimeout(function(){ $('y_msg').textContent = ""; }, 2000);
+          ui.loadYears();
+      });
+  },
+  switchDep: function(idx) {
+      kvGet('deps').then(function(deps) {
+          var d = deps[idx];
+          CFG.url = d.url;
+          CFG.key = d.key;
+          return kvSet('cfg', CFG);
+      }).then(function() {
+          ui.sync();
+          ui.tab('E');
+      });
+  },
+  delDep: function(idx) {
+      if (!confirm("Delete this deployment?")) return;
+      kvGet('deps').then(function(deps) {
+          deps.splice(idx, 1);
+          return kvSet('deps', deps);
+      }).then(ui.loadYears);
   },
   waSend: function () {
     var S = ST;
@@ -1778,9 +1847,11 @@ $('tabE').onclick = function () { ui.tab('E'); };
 $('tabR').onclick = function () { ui.tab('R'); };
 $('tabC').onclick = function () { ui.tab('C'); };
 $('tabM').onclick = function () { ui.tab('M'); };
+$('tabY').onclick = function () { ui.tab('Y'); };
 $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
 $('medSave').onclick = ui.saveMedicineDirect;
+$('y_add').onclick = ui.addDep;
 $('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
 
 Array.prototype.forEach.call(document.querySelectorAll('.rchip'), function (c) {
