@@ -260,14 +260,13 @@
     <div class="chip rchip" data-p="last">Last Month</div>
     <div class="chip rchip" data-p="year">This Year</div>
   </div>
-  <label>Pick a month</label>
-  <input type="month" id="mpick">
+  <label style="font-size:13px;">Period</label>
   <div class="row2">
-    <div><label>Custom from</label><input type="date" id="rf"></div>
-    <div><label>Custom to</label><input type="date" id="rt"></div>
+    <div><label>From</label><input type="date" id="rf"></div>
+    <div><label>To</label><input type="date" id="rt"></div>
   </div>
   <div class="stamp" id="stamp"></div>
-  <button class="refresh" style="margin-top:8px" onclick="ui.loadReport()">Refresh report</button>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadReport()">Refresh</button>
   <button class="save" style="margin-top:8px" onclick="ui.exportPDF()">Download PDF</button>
   <div id="rep"></div>
 </main>
@@ -281,11 +280,11 @@
     <div class="chip cchip" data-p="last">Last Month</div>
     <div class="chip cchip" data-p="year">This Year</div>
   </div>
-  <label>Pick a month</label>
+  <label style="font-size:13px;">Period</label>
   <input type="month" id="cm">
   <div class="row2">
-    <div><label>Custom from</label><input type="date" id="cf"></div>
-    <div><label>Custom to</label><input type="date" id="ct"></div>
+    <div><label>From</label><input type="date" id="cf"></div>
+    <div><label>To</label><input type="date" id="ct"></div>
   </div>
   <div class="stamp" id="cstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadCust()">Refresh</button>
@@ -406,22 +405,27 @@ function esc(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+function $(i) { return document.getElementById(i); }
 function show(t, c) {
-  var m = $('msg');
+  var m = document.getElementById('msg');
+  if (!m) return;
   m.className = c;
   m.textContent = t;
   m.style.display = 'block';
   setTimeout(function () { m.style.display = 'none'; }, 6000);
 }
+function safe(el, prop, val) { if (el) el[prop] = val; }
 function showMed(t, c) {
-  var m = $('medMsg');
+  var m = document.getElementById('medMsg');
+  if (!m) return;
   m.className = c;
   m.textContent = t;
   m.style.display = 'block';
   setTimeout(function () { m.style.display = 'none'; }, 6000);
 }
 function banner(t) {
-  var b = $('banner');
+  var b = document.getElementById('banner');
+  if (!b) return;
   b.textContent = t;
   b.style.display = 'block';
 }
@@ -497,18 +501,29 @@ function kvSet(k, v) {
 var ui = {
   _bulkMode: true,
   openApp: function () {
-    $('pgSetup').style.display = 'none';
-    $('app').style.display = 'block';
-    if (!$('date').value) $('date').value = ymd(new Date());
+    var pgSetup = document.getElementById('pgSetup');
+    var app = document.getElementById('app');
+    var dateEl = document.getElementById('date');
+    if (pgSetup) pgSetup.style.display = 'none';
+    if (app) app.style.display = 'block';
+    if (dateEl && !dateEl.value) dateEl.value = ymd(new Date());
     ui.renderTypes();
     ui.renderBulkPanel();
     ui.renderAll();
     ui.updateSheetSwitcher();
-    kvGet('theme').then(function(t){ if(t) { document.body.setAttribute('data-theme', t); $('themeToggle').textContent = t === 'dark' ? '☀️' : '🌙'; } });
+    kvGet('theme').then(function(t){
+        var themeToggle = document.getElementById('themeToggle');
+        if(t && themeToggle) {
+            document.body.setAttribute('data-theme', t);
+            themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
+        }
+    });
   },
   showSetup: function () {
-    $('app').style.display = 'none';
-    $('pgSetup').style.display = 'block';
+    var app = document.getElementById('app');
+    var pgSetup = document.getElementById('pgSetup');
+    if (app) app.style.display = 'none';
+    if (pgSetup) pgSetup.style.display = 'block';
     if (CFG) {
       $('s_url').value = CFG.url;
       $('s_key').value = CFG.key;
@@ -517,12 +532,14 @@ var ui = {
     }
   },
   setStat: function () {
+    var statEl = document.getElementById('stat');
+    if (!statEl) return;
     var w = ui.waiting();
     var t = D && D.at ? new Date(D.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'never';
     var conn = navigator.onLine;
-    var badge = conn ? '<span class="online-badge">Online</span>' : '<span class="offline-badge">Offline</span>';
+    var badge = conn ? '<span class="badge badge-online">Online</span>' : '<span class="badge badge-offline">Offline</span>';
     var txt = busy ? 'Syncing... ' : (conn ? 'Online ' : 'Offline ');
-    $('stat').innerHTML = txt + (w ? '· ' + w + ' waiting ' : '') + (!busy && online ? '· ' + t : '') + ' ' + badge;
+    statEl.innerHTML = txt + (w ? '· ' + w + ' waiting ' : '') + (!busy && online ? '· ' + t : '') + ' ' + badge;
   },
   waiting: function () {
     return Q.filter(function (x) { return x.status === 'pending'; }).length;
@@ -532,23 +549,23 @@ var ui = {
     ui.renderFields(true);
     ui.renderQueue();
     ui.renderRecent();
-    var cs = $('csel'), cur = cs.value;
-    cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
-      return '<option>' + esc(c) + '</option>';
-    }).join('');
-    cs.value = cur;
-    if ($('pgRep').style.display !== 'none' && $('rf').value) ui.loadReport();
-    if ($('pgCust').style.display !== 'none' && $('cf').value) ui.loadCust();
+    var cs = document.getElementById('csel');
+    if (cs) {
+      var cur = cs.value;
+      cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
+        return '<option>' + esc(c) + '</option>';
+      }).join('');
+      cs.value = cur;
+    }
+    if (document.getElementById('pgRep') && document.getElementById('pgRep').style.display !== 'none' && document.getElementById('rf').value) ui.loadReport();
+    if (document.getElementById('pgCust') && document.getElementById('pgCust').style.display !== 'none' && document.getElementById('cf').value) ui.loadCust();
   },
   updateSheetSwitcher: function () {
-    var el = $('sheetSwitcher');
-    if (D && D.sheets && D.sheets.length) {
-      var active = D.sheets.find(function (s) { return s.active; }) || D.sheets[0];
-      el.textContent = (active.year || 'Sheet') + ' • ' + active.name;
-    } else if (CFG) {
-      el.textContent = 'Connected';
-    } else {
-      el.textContent = 'Select Year';
+    // sheetSwitcher element was removed - sheet info now shown in header stat
+    var statEl = document.getElementById('stat');
+    if (!statEl) return;
+    if (CFG) {
+      statEl.title = 'Connected: ' + CFG.name;
     }
   },
   renderTypes: function () {
