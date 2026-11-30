@@ -206,43 +206,20 @@
   <label>Date</label>
   <input type="date" id="date">
   <label>What do you want to enter?</label>
-  <div class="types" id="types"></div>
+  <select id="typeSelect" onchange="ui.selectType(this.value)" style="margin-bottom:12px;">
+    <option value="">-- Choose Entry Type --</option>
+  </select>
+  <div class="types" id="types" style="display:none;"></div>
   <div id="fields"></div>
   <div class="bill" id="bill"></div>
   <div class="bill" id="mstat" style="font-size:14px;color:#a55"></div>
   <button class="save" id="save">Save entry</button>
   <div id="msg"></div>
-
-  <div id="bulkPanel">
-    <h4 id="bulkTitle">Daily Bulk Entry</h4>
-
-    <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('customerSelectionContent')">
-        <label style="font-weight:600; margin:0;">Select Customers for Bulk Milk Sale</label>
-        <span id="customerSelectionContent_icon">▼</span>
-      </div>
-      <div id="selectedCustomersList" style="margin-top:8px; font-size:13px; color:#567;"></div>
-      <div id="customerSelectionContent" style="margin-top:8px;"></div>
-    </div>
-
-    <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('animalSelectionContent')">
-        <label style="font-weight:600; margin:0;">Select Animals for Bulk Milk Production</label>
-        <span id="animalSelectionContent_icon">▼</span>
-      </div>
-      <div id="selectedAnimalsList" style="margin-top:8px; font-size:13px; color:#567;"></div>
-      <div id="animalSelectionContent" style="margin-top:8px;"></div>
-    </div>
-
-    <div id="bulkTable"></div>
-    <div class="bulk-hint" id="bulkHint">Leave blank for animals/customers with no activity today.</div>
-    <button class="save" id="bulkSave">Save All Entries</button>
+  <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:10px;">
+      <h4 style="margin-top:0">Recent entries</h4>
+      <input type="text" id="recentSearch" placeholder="Filter recent entries..." oninput="ui.filterRecent()" style="margin-bottom:8px;">
+      <div id="recent"></div>
   </div>
-
-  <div id="queue"></div>
-  <h4>Recent entries</h4>
-  <input type="text" id="recentSearch" placeholder="Filter recent entries..." oninput="ui.filterRecent()" style="margin-bottom:8px;">
-  <div id="recent"></div>
 </main>
 
 <main id="pgRep" style="display:none">
@@ -253,15 +230,16 @@
       <div class="chip" onclick="ui.setReportScope('all')">All Years Combined</div>
     </div>
   </div>
-  <div class="chips">
-    <div class="chip rchip" data-p="today">Today</div>
-    <div class="chip rchip" data-p="yest">Yesterday</div>
-    <div class="chip rchip" data-p="month">This Month</div>
-    <div class="chip rchip" data-p="last">Last Month</div>
-    <div class="chip rchip" data-p="year">This Year</div>
-  </div>
-  <label style="font-size:13px;">Period</label>
-  <div class="row2">
+  <label style="font-size:13px;">Period / Range</label>
+  <select id="datePreset" onchange="ui.handlePreset(this.value)" style="margin-bottom:8px;">
+    <option value="today">Today</option>
+    <option value="yest">Yesterday</option>
+    <option value="month" selected>This Month</option>
+    <option value="last">Last Month</option>
+    <option value="year">This Year</option>
+    <option value="custom">Custom Range...</option>
+  </select>
+  <div class="row2" id="customDateRow" style="display:none;">
     <div><label>From</label><input type="date" id="rf"></div>
     <div><label>To</label><input type="date" id="rt"></div>
   </div>
@@ -280,9 +258,16 @@
     <div class="chip cchip" data-p="last">Last Month</div>
     <div class="chip cchip" data-p="year">This Year</div>
   </div>
-  <label style="font-size:13px;">Period</label>
-  <input type="month" id="cm">
-  <div class="row2">
+  <label style="font-size:13px;">Period / Range</label>
+  <select id="datePresetCust" onchange="ui.handlePresetCust(this.value)" style="margin-bottom:8px;">
+    <option value="today">Today</option>
+    <option value="yest">Yesterday</option>
+    <option value="month" selected>This Month</option>
+    <option value="last">Last Month</option>
+    <option value="year">This Year</option>
+    <option value="custom">Custom Range...</option>
+  </select>
+  <div class="row2" id="customDateRowCust" style="display:none;">
     <div><label>From</label><input type="date" id="cf"></div>
     <div><label>To</label><input type="date" id="ct"></div>
   </div>
@@ -302,7 +287,19 @@
     <div id="medMsg" style="margin-top:10px"></div>
   </div>
 
-  <h4 style="margin-top:0">Medicine List</h4>
+  <label style="font-size:13px;">Period / Range</label>
+  <select id="datePresetMed" onchange="ui.handlePresetMed(this.value)" style="margin-bottom:8px;">
+    <option value="today">Today</option>
+    <option value="yest">Yesterday</option>
+    <option value="month" selected>This Month</option>
+    <option value="last">Last Month</option>
+    <option value="year">This Year</option>
+    <option value="custom">Custom Range...</option>
+  </select>
+  <div class="row2" id="customDateRowMed" style="display:none;">
+    <div><label>From</label><input type="date" id="mf"></div>
+    <div><label>To</label><input type="date" id="mt"></div>
+  </div>
   <input type="text" id="medSearch" placeholder="Search medicine or use..." oninput="ui.filterMed()" style="margin-bottom:10px;">
   <div class="stamp" id="mstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
@@ -569,20 +566,20 @@ var ui = {
     }
   },
   renderTypes: function () {
-    $('types').innerHTML = '';
-    Object.keys(F).forEach(function (k) {
-      var b = document.createElement('div');
-      b.className = 't' + (k === type ? ' on' : '');
-      b.textContent = k;
-      b.onclick = function () {
-        type = k;
-        selectedCustomers.clear();
-        ui.renderTypes();
-        ui.renderFields();
-        ui.renderBulkPanel();
-      };
-      $('types').appendChild(b);
-    });
+    var sel = $('typeSelect');
+    if (sel) {
+      var cur = type;
+      sel.innerHTML = '<option value="">-- Choose Entry Type --</option>' + Object.keys(F).map(function(k) {
+        return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>';
+      }).join('');
+    }
+  },
+  selectType: function (val) {
+    type = val;
+    selectedCustomers.clear();
+    selectedAnimals.clear();
+    ui.renderFields();
+    ui.renderBulkPanel();
   },
   toggleBulkMode: function () {
     ui._bulkMode = !ui._bulkMode;
@@ -1239,7 +1236,7 @@ var ui = {
     $('tabY').className = 'tab' + (w === 'Y' ? ' on' : '');
     if (w === 'Y') ui.loadYears();
     if (w === 'R') {
-        if (!$('rf').value) ui.rpreset('month'); else ui.loadReport();
+        if (!$('rf').value) ui.handlePreset('month'); else ui.loadReport();
         ui.initCharts();
     }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
@@ -1251,10 +1248,29 @@ var ui = {
           var holder = document.createElement('div');
           holder.id = 'repChartHolder';
           holder.className = 'chart-container';
+          // Make chart collapsible
+          holder.style.display = 'none';
           var canvas = document.createElement('canvas');
           canvas.id = 'repChart';
           holder.appendChild(canvas);
-          $('rep').prepend(holder);
+
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'refresh';
+          toggleBtn.style.width = '100%';
+          toggleBtn.style.marginTop = '10px';
+          toggleBtn.textContent = 'Show Visual Charts';
+          toggleBtn.onclick = function() {
+              var h = $('repChartHolder');
+              if (h.style.display === 'none') {
+                  h.style.display = 'block';
+                  this.textContent = 'Hide Visual Charts';
+              } else {
+                  h.style.display = 'none';
+                  this.textContent = 'Show Visual Charts';
+              }
+          };
+          $('rep').appendChild(toggleBtn);
+          $('rep').appendChild(holder);
       }
       var ctx = $('repChart').getContext('2d');
       if (window.myChart) window.myChart.destroy();
@@ -1330,7 +1346,24 @@ var ui = {
   },
   monthRange: function (v) { var p = v.split('-'); return [p[0] + '-' + p[1] + '-01', ymd(new Date(+p[0], +p[1], 0))]; },
   setRange: function (a, b) { $('rf').value = a; $('rt').value = b; ui.loadReport(); },
-  rpreset: function (k) { var r = ui.presetRange(k); ui.setRange(r[0], r[1]); },
+  handlePresetMed: function(val) {
+      var row = $('customDateRowMed');
+      if (val === 'custom') {
+          if(row) row.style.display = 'grid';
+      } else {
+          if(row) row.style.display = 'none';
+          ui.mpreset(val);
+      }
+  },
+  handlePresetCust: function(val) {
+      var row = $('customDateRowCust');
+      if (val === 'custom') {
+          if(row) row.style.display = 'grid';
+      } else {
+          if(row) row.style.display = 'none';
+          ui.cpreset(val);
+      }
+  },
   setCRange: function (a, b) { $('cf').value = a; $('ct').value = b; ui.loadCust(); },
   cpreset: function (k) { var r = ui.presetRange(k); ui.setCRange(r[0], r[1]); },
   setMedRange: function (a, b) { $('mf').value = a; $('mt').value = b; ui.loadMed(); },
@@ -2094,7 +2127,8 @@ var backend = {
       lastErr = e.message || String(e);
     }).then(function () {
       busy = false;
-      document.body.removeChild(loader);
+      var loader = document.getElementById('sync-loader');
+      if (loader) document.body.removeChild(loader);
       ui.setStat();
       ui.renderAll();
     });
@@ -2157,23 +2191,13 @@ $('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
 Array.prototype.forEach.call(document.querySelectorAll('.rchip'), function (c) {
   c.onclick = function () { ui.rpreset(c.getAttribute('data-p')); };
 });
-$('mpick').onchange = function () {
-  if (!this.value) return;
-  var r = ui.monthRange(this.value);
-  ui.setRange(r[0], r[1]);
-};
+// No longer using mpick/cm/mm directly
+$('datePreset').onchange = function() { ui.handlePreset(this.value); };
 $('rf').onchange = $('rt').onchange = function () {
   if ($('rf').value && $('rt').value) ui.loadReport();
 };
 
-Array.prototype.forEach.call(document.querySelectorAll('.cchip'), function (c) {
-  c.onclick = function () { ui.cpreset(c.getAttribute('data-p')); };
-});
-$('cm').onchange = function () {
-  if (!this.value) return;
-  var r = ui.monthRange(this.value);
-  ui.setCRange(r[0], r[1]);
-};
+$('datePresetCust').onchange = function() { ui.handlePresetCust(this.value); };
 $('cf').onchange = $('ct').onchange = function () {
   if ($('cf').value && $('ct').value) ui.loadCust();
 };
@@ -2181,14 +2205,7 @@ $('csel').onchange = function () {
   if ($('cf').value && $('ct').value) ui.loadCust();
 };
 
-Array.prototype.forEach.call(document.querySelectorAll('.mchip'), function (c) {
-  c.onclick = function () { ui.mpreset(c.getAttribute('data-p')); };
-});
-$('mm').onchange = function () {
-  if (!this.value) return;
-  var r = ui.monthRange(this.value);
-  ui.setMedRange(r[0], r[1]);
-};
+$('datePresetMed').onchange = function() { ui.handlePresetMed(this.value); };
 $('mf').onchange = $('mt').onchange = function () {
   if ($('mf').value && $('mt').value) ui.loadMed();
 };
