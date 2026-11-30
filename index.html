@@ -74,6 +74,7 @@
   input.bulk-input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #b9c9bf; border-radius: 8px; background: #fff; text-align: right; }
   .bulk-hint { font-size: 12px; color: #678; margin-top: 6px; }
   #banner { display: none; background: #fff1c9; color: #8a6d1b; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e6d79a; }
+  #sync-loader { position:fixed; top:0; left:0; width:0; height:4px; background:#1f6140; z-index:1000; transition:width 0.3s; }
   @media (max-width: 480px) {
     .row2 { grid-template-columns: 1fr; }
     .types { grid-template-columns: 1fr 1fr; }
@@ -152,6 +153,7 @@
 
   <div id="queue"></div>
   <h4>Recent entries</h4>
+  <input type="text" id="recentSearch" placeholder="Filter recent entries..." oninput="ui.filterRecent()" style="margin-bottom:8px;">
   <div id="recent"></div>
 </main>
 
@@ -235,6 +237,7 @@
       <label>Secret Key</label>
       <input type="text" id="y_key" placeholder="API Secret Key">
       <button class="save" id="y_add" style="margin-top:12px;">Save Year Deployment</button>
+      <button class="refresh" style="margin-top:8px; width:100%;" onclick="ui.exportLocalBackup()">Download Local Backup (JSON)</button>
       <div id="y_msg" style="margin-top:8px;"></div>
     </div>
   </div>
@@ -799,13 +802,13 @@ var ui = {
       return;
     }
 
-    var html = '<table class="bulk"><tr>';
+    var html = '<table class="bulk" style="position:relative;"><thead style="position:sticky; top:0; z-index:5;"><tr>';
     if (type === 'Milk Production') {
       html += '<th>Animal</th><th>Morning (L)</th><th>Evening (L)</th>';
     } else {
       html += '<th>Customer</th><th>Rate (Rs/L)</th><th>Litres</th><th>Amount (Rs)</th>';
     }
-    html += '</tr>';
+    html += '</tr></thead><tbody>';
 
     items.forEach(function (name, idx) {
       var ex = existing[name] || {};
@@ -814,7 +817,7 @@ var ui = {
       var rateVal = type === 'Milk Sale' ? (L.rates[name] || '') : '';
       var lVal = type === 'Milk Sale' ? (ex.l !== undefined ? ex.l : '') : '';
 
-      html += '<tr><td>' + esc(name) + '</td>';
+      html += '<tr onfocus="this.style.background=\'#e8f0ec\'" onblur="this.style.background=\'transparent\'"><td style="text-align:left;">' + esc(name) + '</td>';
       if (type === 'Milk Production') {
         html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0"></td>';
         html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0"></td>';
@@ -825,7 +828,7 @@ var ui = {
       }
       html += '</tr>';
     });
-    html += '</table>';
+    html += '</tbody></table>';
 
     tableDiv.innerHTML = html;
     saveBtn.style.display = 'block';
@@ -1068,13 +1071,21 @@ var ui = {
     kvSet('queue', Q); ui.renderAll(); backend.sync();
   },
   renderRecent: function () {
-    var r = ui.rows().slice(-8).reverse().map(function (x) {
+    ui._recentEntries = ui.rows().slice(-8).reverse();
+    ui.filterRecent();
+  },
+  filterRecent: function () {
+    var q = $('recentSearch').value.toLowerCase();
+    var r = ui._recentEntries.filter(function(x) {
+        var text = (x.d + ' ' + x.t + ' ' + (x.c || x.a || x.cat || '')).toLowerCase();
+        return text.indexOf(q) > -1;
+    }).map(function (x) {
       var qty = x.t === 'Milk Production' ? (num(x.m) + num(x.e)).toFixed(2) + ' L'
         : x.t === 'Milk Sale' ? x.l + ' L @ ' + x.r
         : (x.amt ? 'Rs ' + fmt(num(x.amt)) : '');
       return '<div class="rec">' + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '') + '</div>';
     });
-    $('recent').innerHTML = r.join('') || 'No entries yet';
+    $('recent').innerHTML = r.join('') || 'No entries found';
   },
   tab: function (w) {
     $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
@@ -1088,9 +1099,23 @@ var ui = {
     $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
     $('tabY').className = 'tab' + (w === 'Y' ? ' on' : '');
     if (w === 'Y') ui.loadYears();
-    if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
+    if (w === 'R') {
+        if (!$('rf').value) ui.rpreset('month'); else ui.loadReport();
+        ui.initCharts();
+    }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
     if (w === 'M') { ui.loadMed(); }
+  },
+
+  initCharts: function() {
+      // Basic initialization for charts
+      if (!$('repCanvas')) {
+          var canvas = document.createElement('canvas');
+          canvas.id = 'repCanvas';
+          $('rep').prepend(canvas);
+      }
+      // Assuming Chart.js is included or to be included.
+      // For now, providing the placeholder structure.
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1663,7 +1688,18 @@ var ui = {
           ui.loadYears();
       });
   },
-  switchDep: function(idx) {
+  exportLocalBackup: function() {
+    Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue'), kvGet('deps')]).then(function(res) {
+      var backup = { cfg: res[0], data: res[1], queue: res[2], deps: res[3], exportedAt: new Date().toISOString() };
+      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'dairy-farm-backup-' + ymd(new Date()) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  },
       kvGet('deps').then(function(deps) {
           var d = deps[idx];
           CFG.url = d.url;
@@ -1804,7 +1840,13 @@ var backend = {
     if (busy || !CFG || !D) return;
     busy = true;
     ui.setStat();
+    // Add loading indicator
+    var loader = document.createElement('div');
+    loader.id = 'sync-loader';
+    document.body.appendChild(loader);
+
     (async function () {
+      loader.style.width = '30%';
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
@@ -1823,6 +1865,7 @@ var backend = {
           throw e;
         }
       }
+      loader.style.width = '60%';
       Q = Q.filter(function (x) { return x.status !== 'done'; });
       await kvSet('queue', Q);
       var d = await backend.api(CFG.url, {
@@ -1834,11 +1877,13 @@ var backend = {
       await ui.applySync(d);
       online = true;
       lastErr = '';
+      loader.style.width = '100%';
     })().catch(function (e) {
       online = false;
       lastErr = e.message || String(e);
     }).then(function () {
       busy = false;
+      document.body.removeChild(loader);
       ui.setStat();
       ui.renderAll();
     });
