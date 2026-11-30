@@ -5,121 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <meta name="theme-color" content="#1f6140">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <link rel="manifest" href="manifest.json">
 <title>Dairy Farm</title>
 <style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f3f6f4; color: #1b2b22; font-size: 16px; -webkit-tap-highlight-color: transparent; }
-  header { background: #1f6140; color: #fff; padding: 12px 16px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
-  header b { flex: 1; }
-  #stat { font-size: 11px; font-weight: 500; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
-  #sheetSwitcher { font-size: 13px; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
-  #gear { font-size: 20px; cursor: pointer; }
-  .tabs { display: flex; background: #fff; border-bottom: 1px solid #cfdcd3; position: sticky; top: 48px; z-index: 9; }
-  .tab { flex: 1; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; color: #567; cursor: pointer; }
-  .tab.on { color: #1f6140; border-bottom: 3px solid #1f6140; }
-  main { padding: 14px; max-width: 700px; margin: auto; }
-  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #456; font-weight: 500; }
-  input, select { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #b9c9bf; border-radius: 10px; background: #fff; }
-  input[type="date"], input[type="month"] { padding: 12px; }
-  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .t { padding: 14px 6px; border-radius: 10px; border: 2px solid #cfdcd3; background: #fff; font-size: 14px; text-align: center; cursor: pointer; user-select: none; }
-  .t.on { background: #1f6140; color: #fff; border-color: #1f6140; }
-  button { font-family: inherit; cursor: pointer; }
-  button.save { width: 100%; margin-top: 18px; padding: 16px; font-size: 17px; font-weight: 600; border: 0; border-radius: 12px; background: #1f6140; color: #fff; }
-  button.save:disabled { opacity: 0.6; }
-  button.wa { width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: 12px; background: #25a244; color: #fff; }
-  button.sm { padding: 6px 10px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
-  button.refresh { background: #e8f0ec; border: 1px solid #b9c9bf; color: #1f6140; }
-  button.sel { padding: 10px 14px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
-  button.sel.on { background: #1f6140; color: #fff; border-color: #1f6140; }
-  #msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 14px; }
-  .ok { background: #d9f2e1; color: #14532d; }
-  .err { background: #fadada; color: #b33; }
-  .warn { background: #fff1c9; color: #8a6d1b; }
-  .bill { margin-top: 10px; font-size: 18px; font-weight: 600; color: #1f6140; }
-  .rec { font-size: 13px; padding: 7px 0; border-bottom: 1px solid #dde; }
-  .qi { font-size: 13px; padding: 8px; margin-top: 6px; border-radius: 8px; background: #fff1c9; }
-  .qi.conflict, .qi.error { background: #fadada; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .chip { padding: 8px 12px; border-radius: 18px; border: 1px solid #b9c9bf; background: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
-  .chip.active { background: #1f6140; color: #fff; border-color: #1f6140; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
-  .card { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #dbe6df; }
-  .card small { color: #567; display: block; font-size: 11px; margin-bottom: 4px; }
-  .card b { font-size: 19px; display: block; }
-  .pos { color: #1f6140; }
-  .neg { color: #b33; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; font-size: 13px; margin-top: 8px; }
-  td, th { padding: 6px 8px; border-bottom: 1px solid #e3ebe6; text-align: right; }
-  td:first-child, th:first-child { text-align: left; }
-  th { background: #f0f6f4; color: #456; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
-  h4 { margin: 18px 0 6px; font-size: 15px; color: #456; border-bottom: 1px solid #dde; padding-bottom: 4px; }
-  .stamp { font-size: 11px; color: #678; text-align: right; margin-top: 6px; }
-  .who { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; margin-top: 12px; }
-  .setup-card { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 16px; margin-top: 12px; }
-  .setup-card h3 { margin-top: 0; font-size: 16px; color: #1f6140; }
-  .key-row { display: flex; gap: 8px; margin-top: 10px; }
-  .key-row input { flex: 1; }
-  .key-row button { width: auto; padding: 10px 16px; font-size: 14px; }
-  .offline-badge { display: inline-block; background: #b33; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
-  .online-badge { display: inline-block; background: #25a244; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
-  #pull-to-refresh { display: none; text-align: center; padding: 8px; font-size: 12px; color: #678; background: #e8f0ec; border-radius: 8px; margin: 8px 0; }
-  #bulkPanel { margin-top: 16px; background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; display: none; }
-  #bulkPanel h4 { margin-top: 0; font-size: 15px; color: #1f6140; border-bottom: 1px solid #dde; padding-bottom: 6px; }
-  table.bulk { font-size: 14px; border-collapse: separate; border-spacing: 0; }
-  table.bulk thead th { position: sticky; top: 96px; z-index: 5; background: #1f6140; color: #fff; }
-  table.bulk tfoot td { position: sticky; bottom: 0; background: #f0f6f4; font-weight: bold; }
-  table.bulk td { padding: 8px 6px; font-size: 14px; border-bottom: 1px solid #ddd; }
-  input.bulk-input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #b9c9bf; border-radius: 8px; background: #fff; text-align: right; }
-  .bulk-hint { font-size: 12px; color: #678; margin-top: 6px; }
-  #banner { display: none; background: #fff1c9; color: #8a6d1b; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e6d79a; }
-  #sync-loader { position:fixed; top:0; left:0; width:0; height:4px; background:#1f6140; z-index:1000; transition:width 0.3s; }
-  @media (max-width: 480px) {
-    .row2 { grid-template-columns: 1fr; }
-    .types { grid-template-columns: 1fr 1fr; }
+  :root {
+    --primary: #1f6140;
+    --primary-light: #e8f0ec;
+    --accent: #25a244;
+    --bg: #f3f6f4;
+    --card-bg: #ffffff;
+    --text: #1b2b22;
+    --text-light: #567;
+    --border: #dbe6df;
+    --error: #b33;
+    --ok: #14532d;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   }
+
+  [data-theme="dark"] {
+    --bg: #121212;
+    --card-bg: #1e1e1e;
+    --text: #e0e0e0;
+    --text-light: #a0a0a0;
+    --border: #333;
+    --primary-light: #1a2e24;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  header b { flex: 1; font-size: 1.1rem; letter-spacing: -0.02em; }
+
+  #themeToggle { font-size: 20px; cursor: pointer; padding: 4px; }
+
+  .tabs {
+    display: flex;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 52px;
+    z-index: 90;
+    padding: 0 8px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 14px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tab.on { color: var(--primary); border-bottom-color: var(--primary); }
+
+  main { padding: 16px; max-width: 800px; margin: auto; animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    transition: transform 0.2s;
+  }
+
+  label { display: block; margin: 16px 0 6px; font-size: 14px; color: var(--text-light); font-weight: 600; }
+
+  input, select {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: var(--primary); }
+
+  button.save {
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(31, 97, 64, 0.3);
+    margin-top: 20px;
+    cursor: pointer;
+  }
+  button.save:active { transform: scale(0.98); }
+
+  .bulk-input { border-width: 1px; padding: 10px; border-radius: 8px; text-align: center; }
+
+  /* Charts Container */
+  .chart-container { margin: 20px 0; height: 250px; position: relative; }
+
+  #sync-loader { position: fixed; top: 0; left: 0; width: 0; height: 3px; background: var(--accent); z-index: 1001; transition: width 0.3s; }
+
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; text-transform: uppercase; }
+  .badge-online { background: #25a244; color: #fff; }
+  .badge-offline { background: #b33; color: #fff; }
+
+  .rec {
+    background: var(--card-bg);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border-left: 4px solid var(--primary);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .swipe-item { cursor: pointer; position: relative; }
+  .swipe-item button { opacity: 0; position: absolute; right: 16px; transition: opacity 0.2s; }
+  .swipe-item:hover button, .swipe-item.swiping button { opacity: 1; }
+
+  #yearContent h4 { color: var(--primary); }
+
+  table.bulk thead th { top: 104px; }
+
 </style>
 </head>
 <body>
+<div id="sync-loader"></div>
 <header>
   <b>Dairy Farm</b>
+  <span id="themeToggle" onclick="ui.toggleTheme()">🌙</span>
   <span id="stat" onclick="ui.sync()">...</span>
-  <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
-  <span id="gear" onclick="ui.showSetup()">&#9881;</span>
+  <span id="gear" onclick="ui.showSetup()">⚙</span>
 </header>
 
 <div id="banner"></div>
-<div id="pull-to-refresh">Pull down to refresh</div>
 
 <main id="pgSetup" style="display:none">
-  <div class="setup-card">
-    <h3>Connect to your Google Sheet</h3>
-    <label>Web app link (ends with /exec)</label>
+  <div class="card">
+    <h3 style="margin-top:0; color:var(--primary)">Initial Setup</h3>
+    <p style="font-size:14px; color:var(--text-light)">Connect your farm data to Google Sheets to get started.</p>
+
+    <label>Web App Deployment URL</label>
     <input id="s_url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-    <label>Secret key</label>
-    <div class="key-row">
-      <input id="s_key" type="text" autocomplete="off">
-      <button class="save" id="s_show" style="padding:10px 16px">&#128065;</button>
+
+    <label>Secret Access Key</label>
+    <div style="display: flex; gap: 8px;">
+      <input id="s_key" type="password" autocomplete="off" placeholder="••••••••">
+      <button class="save" id="s_show" style="width: 50px; margin-top:0; padding: 0;">👁</button>
     </div>
-    <label>Your name (saved with every entry you make)</label>
-    <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad">
-    <label>Spreadsheet ID (optional - to switch to a new year sheet)</label>
-    <input id="s_ssid" type="text" autocomplete="off" placeholder="Paste Spreadsheet ID to sync with another year">
-    <button class="save" id="s_go">Save and connect</button>
-    <div id="s_msg" style="margin-top:12px"></div>
+
+    <label>Your Display Name</label>
+    <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad Satti">
+
+    <button class="save" id="s_go">Establish Connection</button>
+    <div id="s_msg" style="margin-top:12px; font-size:14px; text-align:center;"></div>
   </div>
 </main>
 
 <div id="app" style="display:none">
 <div class="tabs">
-  <div class="tab on" id="tabE">Enter</div>
-  <div class="tab" id="tabR">Report</div>
-  <div class="tab" id="tabC">Customers</div>
-  <div class="tab" id="tabM">Medicine</div>
-  <div class="tab" id="tabY">Years</div>
+  <div class="tab on" id="tabE">Entry</div>
+  <div class="tab" id="tabR">Insights</div>
+  <div class="tab" id="tabC">Clients</div>
+  <div class="tab" id="tabM">Med</div>
+  <div class="tab" id="tabY">Admin</div>
 </div>
 
 <main id="pgEnter">
@@ -136,7 +216,7 @@
   <div id="bulkPanel">
     <h4 id="bulkTitle">Daily Bulk Entry</h4>
 
-    <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+    <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('customerSelectionContent')">
         <label style="font-weight:600; margin:0;">Select Customers for Bulk Milk Sale</label>
         <span id="customerSelectionContent_icon">▼</span>
@@ -145,7 +225,7 @@
       <div id="customerSelectionContent" style="margin-top:8px;"></div>
     </div>
 
-    <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+    <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('animalSelectionContent')">
         <label style="font-weight:600; margin:0;">Select Animals for Bulk Milk Production</label>
         <span id="animalSelectionContent_icon">▼</span>
@@ -424,6 +504,7 @@ var ui = {
     ui.renderBulkPanel();
     ui.renderAll();
     ui.updateSheetSwitcher();
+    kvGet('theme').then(function(t){ if(t) { document.body.setAttribute('data-theme', t); $('themeToggle').textContent = t === 'dark' ? '☀️' : '🌙'; } });
   },
   showSetup: function () {
     $('app').style.display = 'none';
@@ -1114,10 +1195,20 @@ var ui = {
       var qty = x.t === 'Milk Production' ? (num(x.m) + num(x.e)).toFixed(2) + ' L'
         : x.t === 'Milk Sale' ? x.l + ' L @ ' + x.r
         : (x.amt ? 'Rs ' + fmt(num(x.amt)) : '');
-      return '<div class="rec">' + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '') + '</div>';
+      return '<div class="rec swipe-item" id="rec-' + (x.q || '') + '" ondragstart="ui.swipeStart(event)" ondrop="ui.swipeEnd(event, this)" ondragover="event.preventDefault()">'
+        + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '')
+        + '<button class="sm" onclick="ui.deleteRecent(\'' + x.q + '\')">Delete</button>'
+        + '</div>';
     });
     $('recent').innerHTML = r.join('') || 'No entries found';
   },
+  deleteRecent: function(id) {
+    if(!confirm("Remove this entry from recent history?")) return;
+    Q = Q.filter(function(x) { return x.id !== id; });
+    kvSet('queue', Q).then(function() { ui.renderAll(); });
+  },
+  swipeStart: function(e) { e.dataTransfer.setData("text/plain", "swipe"); },
+  swipeEnd: function(e, el) { e.preventDefault(); el.style.transform = 'translateX(0)'; },
   tab: function (w) {
     $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
     $('pgRep').style.display = w === 'R' ? 'block' : 'none';
@@ -1139,26 +1230,76 @@ var ui = {
   },
 
   initCharts: function() {
-      var repDiv = $('rep');
-      if (!$('repChart')) {
+      if (!$('repChartHolder')) {
+          var holder = document.createElement('div');
+          holder.id = 'repChartHolder';
+          holder.className = 'chart-container';
           var canvas = document.createElement('canvas');
           canvas.id = 'repChart';
-          repDiv.prepend(canvas);
+          holder.appendChild(canvas);
+          $('rep').prepend(holder);
       }
       var ctx = $('repChart').getContext('2d');
       if (window.myChart) window.myChart.destroy();
 
-      var R = ui.report($('rf').value, $('rt').value);
-      var labels = Object.keys(R.byDay).sort();
-      var dataM = labels.map(function(d){ return R.byDay[d].m + R.byDay[d].e; });
+      var from = $('rf').value || '';
+      var to = $('rt').value || '';
+      var R = ui.report(from, to);
+
+      // Milk Trend Chart
+      var milkLabels = Object.keys(R.byDay).sort();
+      var milkData = milkLabels.map(function(d){ return R.byDay[d].m + R.byDay[d].e; });
+
+      var ctxLines = {
+          labels: milkLabels.map(function(d){ return d.slice(5); }),
+          datasets: [
+              {
+                  label: 'Milk Produced (L)',
+                  data: milkData,
+                  borderColor: 'var(--primary)',
+                  backgroundColor: 'rgba(31, 97, 64, 0.1)',
+                  tension: 0.3,
+                  fill: true,
+                  pointRadius: 3
+              }
+          ]
+      };
+
+      // If expenses exist, add a second dataset
+      var expLabels = Object.keys(R.byDay).sort();
+      var expData = expLabels.map(function(d){
+          var sum = 0;
+          var dayEntries = ui.rows().filter(r => r.d === d);
+          dayEntries.forEach(r => {
+              if ((r.t === 'Expense' || r.t === 'Animal Purchase' || r.t === 'Investment')) sum += num(r.amt);
+          });
+          return sum;
+      });
+
+      ctxLines.datasets.push({
+          label: 'Expenses (Rs)',
+          data: expData,
+          borderColor: '#b33',
+          backgroundColor: 'rgba(179, 51, 51, 0.1)',
+          tension: 0.3,
+          fill: false
+      });
 
       window.myChart = new Chart(ctx, {
           type: 'line',
-          data: {
-              labels: labels.map(function(d){ return d.slice(5); }),
-              datasets: [{ label: 'Milk (L)', data: dataM, borderColor: '#1f6140', tension: 0.1 }]
-          },
-          options: { responsive: true, plugins: { title: { display: true, text: 'Milk Production Trend' } } }
+          data: ctxLines,
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                  title: { display: true, text: 'Farm Performance Overview', color: 'var(--text)', font: { size: 16 } },
+                  legend: { labels: { color: 'var(--text-light)' } }
+              },
+              scales: {
+                  x: { ticks: { color: 'var(--text-light)' } },
+                  y: { ticks: { color: 'var(--text-light)' } }
+              }
+          }
       });
   },
   presetRange: function (k) {
@@ -1896,10 +2037,7 @@ var backend = {
     if (busy || !CFG || !D) return;
     busy = true;
     ui.setStat();
-    // Add loading indicator
-    var loader = document.createElement('div');
-    loader.id = 'sync-loader';
-    document.body.appendChild(loader);
+    var loader = document.getElementById('sync-loader');
 
     (async function () {
       loader.style.width = '30%';
