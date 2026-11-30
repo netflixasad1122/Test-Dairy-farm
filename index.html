@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <meta name="theme-color" content="#1f6140">
 <link rel="manifest" href="manifest.json">
 <title>Dairy Farm</title>
@@ -68,9 +69,10 @@
   #pull-to-refresh { display: none; text-align: center; padding: 8px; font-size: 12px; color: #678; background: #e8f0ec; border-radius: 8px; margin: 8px 0; }
   #bulkPanel { margin-top: 16px; background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; display: none; }
   #bulkPanel h4 { margin-top: 0; font-size: 15px; color: #1f6140; border-bottom: 1px solid #dde; padding-bottom: 6px; }
-  table.bulk { font-size: 14px; }
-  table.bulk th { background: #1f6140; color: #fff; font-size: 12px; }
-  table.bulk td { padding: 8px 6px; font-size: 14px; }
+  table.bulk { font-size: 14px; border-collapse: separate; border-spacing: 0; }
+  table.bulk thead th { position: sticky; top: 96px; z-index: 5; background: #1f6140; color: #fff; }
+  table.bulk tfoot td { position: sticky; bottom: 0; background: #f0f6f4; font-weight: bold; }
+  table.bulk td { padding: 8px 6px; font-size: 14px; border-bottom: 1px solid #ddd; }
   input.bulk-input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #b9c9bf; border-radius: 8px; background: #fff; text-align: right; }
   .bulk-hint { font-size: 12px; color: #678; margin-top: 6px; }
   #banner { display: none; background: #fff1c9; color: #8a6d1b; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e6d79a; }
@@ -1108,14 +1110,27 @@ var ui = {
   },
 
   initCharts: function() {
-      // Basic initialization for charts
-      if (!$('repCanvas')) {
+      var repDiv = $('rep');
+      if (!$('repChart')) {
           var canvas = document.createElement('canvas');
-          canvas.id = 'repCanvas';
-          $('rep').prepend(canvas);
+          canvas.id = 'repChart';
+          repDiv.prepend(canvas);
       }
-      // Assuming Chart.js is included or to be included.
-      // For now, providing the placeholder structure.
+      var ctx = $('repChart').getContext('2d');
+      if (window.myChart) window.myChart.destroy();
+
+      var R = ui.report($('rf').value, $('rt').value);
+      var labels = Object.keys(R.byDay).sort();
+      var dataM = labels.map(function(d){ return R.byDay[d].m + R.byDay[d].e; });
+
+      window.myChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+              labels: labels.map(function(d){ return d.slice(5); }),
+              datasets: [{ label: 'Milk (L)', data: dataM, borderColor: '#1f6140', tension: 0.1 }]
+          },
+          options: { responsive: true, plugins: { title: { display: true, text: 'Milk Production Trend' } } }
+      });
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1700,6 +1715,7 @@ var ui = {
       URL.revokeObjectURL(url);
     });
   },
+  switchDep: function(idx) {
       kvGet('deps').then(function(deps) {
           var d = deps[idx];
           CFG.url = d.url;
