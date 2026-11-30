@@ -137,13 +137,19 @@
     <h4 id="bulkTitle">Daily Bulk Entry</h4>
 
     <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
-      <label style="font-weight:600">Select Customers for Bulk Milk Sale</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('customerSelectionContent')">
+        <label style="font-weight:600; margin:0;">Select Customers for Bulk Milk Sale</label>
+        <span id="customerSelectionContent_icon">▼</span>
+      </div>
       <div id="selectedCustomersList" style="margin-top:8px; font-size:13px; color:#567;"></div>
       <div id="customerSelectionContent" style="margin-top:8px;"></div>
     </div>
 
     <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
-      <label style="font-weight:600">Select Animals for Bulk Milk Production</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ui.toggleSel('animalSelectionContent')">
+        <label style="font-weight:600; margin:0;">Select Animals for Bulk Milk Production</label>
+        <span id="animalSelectionContent_icon">▼</span>
+      </div>
       <div id="selectedAnimalsList" style="margin-top:8px; font-size:13px; color:#567;"></div>
       <div id="animalSelectionContent" style="margin-top:8px;"></div>
     </div>
@@ -819,36 +825,58 @@ var ui = {
       var rateVal = type === 'Milk Sale' ? (L.rates[name] || '') : '';
       var lVal = type === 'Milk Sale' ? (ex.l !== undefined ? ex.l : '') : '';
 
-      html += '<tr onfocus="this.style.background=\'#e8f0ec\'" onblur="this.style.background=\'transparent\'"><td style="text-align:left;">' + esc(name) + '</td>';
+      html += '<tr><td style="text-align:left;">' + esc(name) + '</td>';
       if (type === 'Milk Production') {
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0"></td>';
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
       } else {
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="rate"></td>';
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_l_' + idx + '" value="' + esc(lVal) + '" placeholder="0"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="rate" oninput="ui.calcBulkTotals()"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_l_' + idx + '" value="' + esc(lVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
         html += '<td><span id="b_amt_' + idx + '">0</span></td>';
       }
       html += '</tr>';
     });
-    html += '</tbody></table>';
+    html += '</tbody><tfoot><tr style="background:#f0f6f4; font-weight:bold; position:sticky; bottom:0; z-index:5;">';
+    if (type === 'Milk Production') {
+      html += '<td>Total</td><td id="bt_m">0</td><td id="bt_e">0</td>';
+    } else {
+      html += '<td>Total</td><td></td><td id="bt_l">0</td><td id="bt_amt">0</td>';
+    }
+    html += '</tr></tfoot></table>';
 
     tableDiv.innerHTML = html;
     saveBtn.style.display = 'block';
-
-    if (type === 'Milk Sale') {
-      items.forEach(function (name, idx) {
-        var rateInp = $('b_r_' + idx);
-        var lInp = $('b_l_' + idx);
-        var amtSpan = $('b_amt_' + idx);
-        function calc() { amtSpan.textContent = (num(rateInp.value) * num(lInp.value)).toFixed(2); }
-        if (rateInp) rateInp.oninput = calc;
-        if (lInp) lInp.oninput = calc;
-        calc();
-      });
-    }
+    ui.calcBulkTotals();
 
     panel._bulkItems = items;
     panel._bulkType = type;
+  },
+  calcBulkTotals: function() {
+      var L = ui.effLists();
+      var items = type === 'Milk Production' ? L.animals : L.customers;
+      if (ui._bulkMode && (type === 'Milk Production' || type === 'Milk Sale')) {
+          var tm = 0, te = 0, tl = 0, tamt = 0;
+          items.forEach(function(name, idx) {
+              if (type === 'Milk Production') {
+                  tm += num($('b_m_' + idx).value);
+                  te += num($('b_e_' + idx).value);
+              } else {
+                  var r = num($('b_r_' + idx).value);
+                  var l = num($('b_l_' + idx).value);
+                  var a = r * l;
+                  $('b_amt_' + idx).textContent = a.toFixed(2);
+                  tl += l;
+                  tamt += a;
+              }
+          });
+          if (type === 'Milk Production') {
+              if ($('bt_m')) $('bt_m').textContent = tm.toFixed(2);
+              if ($('bt_e')) $('bt_e').textContent = te.toFixed(2);
+          } else {
+              if ($('bt_l')) $('bt_l').textContent = tl.toFixed(2);
+              if ($('bt_amt')) $('bt_amt').textContent = tamt.toFixed(2);
+          }
+      }
   },
   saveBulk: function () {
     if (type !== 'Milk Production' && type !== 'Milk Sale') return;
@@ -865,6 +893,7 @@ var ui = {
         var m = (mInp && mInp.value) ? mInp.value : '';
         var e = (eInp && eInp.value) ? eInp.value : '';
         if (!m && !e) return;
+        hasAny = true;
         var entryObj = {
           id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
           morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
@@ -1663,6 +1692,17 @@ var ui = {
         return m[0].toLowerCase().indexOf(q) > -1 || m[1].toLowerCase().indexOf(q) > -1;
     });
     ui.renderMedList(filtered);
+  },
+  toggleSel: function(id) {
+    var el = $(id);
+    var icon = $(id + '_icon');
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+        icon.textContent = '▲';
+    } else {
+        el.style.display = 'none';
+        icon.textContent = '▼';
+    }
   },
   loadYears: function() {
     kvGet('deps').then(function(deps) {
