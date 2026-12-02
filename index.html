@@ -134,6 +134,7 @@
     <h4 id="bulkTitle">Daily Bulk Entry</h4>
 
     <div id="sessionBar" style="margin-top:10px"></div>
+    <div id="manageBox"></div>
     <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
       <label style="font-weight:600">Select Customers for Bulk Milk Sale</label>
       <div id="selectedCustomersList" style="margin-top:8px; font-size:13px; color:#567;"></div>
@@ -474,6 +475,7 @@ var ui = {
         ui.renderTypes();
         ui.renderFields();
         ui.renderBulkPanel();
+        ui.renderManage();
       };
       $('types').appendChild(b);
     });
@@ -808,11 +810,14 @@ var ui = {
     } else {
       items = L.customers.filter(function (c) {
         var u = usualMap[c];
-        if (!u || (!u.Morning && !u.Evening)) return true;
-        return saleSession === 'Both' ? true : !!u[saleSession];
+        if (!u) return false;
+        return saleSession === 'Both' ? (u.Morning || u.Evening) : !!u[saleSession];
       });
     }
-    if (type === 'Milk Sale') ui.renderSessionBar(items.length, L.customers.length);
+    if (type === 'Milk Sale') {
+      var unassigned = L.customers.filter(function (c) { var u = usualMap[c]; return !u || (!u.explicit && !u.Morning && !u.Evening); }).length;
+      ui.renderSessionBar(items.length, L.customers.length, unassigned);
+    }
 
     if (!items.length) {
       tableDiv.innerHTML = '<div class="rec">No ' + (type === 'Milk Production' ? 'animals' : 'customers') + ' found. Add some first.</div>';
@@ -910,15 +915,56 @@ var ui = {
     });
     return F2;
   },
-  renderSessionBar: function (shown, total) {
+  renderSessionBar: function (shown, total, unassigned) {
     var bar = $('sessionBar'); if (!bar) return;
     if (type !== 'Milk Sale') { bar.innerHTML = ''; return; }
     var h = '<label style="font-weight:600">Session</label><div class="chips">';
     ['Morning', 'Evening', 'Both'].forEach(function (k) {
       h += '<div class="chip' + (saleSession === k ? ' active' : '') + '" onclick="ui.setSession(\'' + k + '\')">' + k + '</div>';
     });
-    h += '</div><label style="font-size:13px;display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" ' + (showAllCust ? 'checked' : '') + ' onchange="ui.toggleAllCust(this.checked)"> Show all customers (' + shown + ' of ' + total + ' shown)</label>';
+    h += '</div><label style="font-size:13px;display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" ' + (showAllCust ? 'checked' : '') + ' onchange="ui.toggleAllCust(this.checked)"> Show all customers (' + shown + ' of ' + total + ' shown)</label>' +
+      '<div style="margin-top:8px"><button class="sm" style="margin-left:0" onclick="ui.toggleManage()">' + (ui._manage ? 'Close list manager' : 'Add / remove Morning &amp; Evening customers') + '</button>' +
+      (unassigned ? ' <small style="color:#a55">' + unassigned + ' customer' + (unassigned > 1 ? 's' : '') + ' not in any list</small>' : '') + '</div>';
     bar.innerHTML = h;
+  },
+  toggleManage: function () { ui._manage = !ui._manage; ui.renderManage(); ui.renderBulkPanel(); },
+  renderManage: function () {
+    var box = $('manageBox');
+    if (!ui._manage || type !== 'Milk Sale') { box.innerHTML = ''; return; }
+    var L = ui.effLists(), U = ui.usual($('date').value || ymd(new Date()));
+    var h = '<div style="margin-top:10px;padding:10px;background:#fff;border:1px solid #dbe6df;border-radius:12px"><b>Who gets Morning / Evening milk</b>' +
+      '<div style="font-size:12px;color:#567;margin:4px 0 8px">Tick Morning and/or Evening for each customer. Untick both to remove them from both lists.</div>' +
+      '<input type="text" id="mgSearch" placeholder="Search customers..." oninput="ui.filterManage()" style="margin-bottom:8px">' +
+      '<div id="mgList" style="max-height:260px;overflow-y:auto;border:1px solid #ccc;padding:4px">';
+    L.customers.forEach(function (c, i) {
+      var u = U[c] || {};
+      h += '<div class="mg-item" data-name="' + esc(c).toLowerCase() + '" style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #eee">' +
+        '<span style="flex:1">' + esc(c) + '</span>' +
+        '<label style="margin:0"><input type="checkbox" id="mgM' + i + '" ' + (u.Morning ? 'checked' : '') + ' onchange="ui.setUsual(' + i + ')"> Morning</label>' +
+        '<label style="margin:0"><input type="checkbox" id="mgE' + i + '" ' + (u.Evening ? 'checked' : '') + ' onchange="ui.setUsual(' + i + ')"> Evening</label></div>';
+    });
+    h += '</div><div style="margin-top:10px"><b>Add a new customer</b><input type="text" id="mgName" placeholder="Customer name" style="margin:6px 0">' +
+      '<label style="display:inline-flex;gap:4px;margin-right:12px"><input type="checkbox" id="mgNM"> Morning</label><label style="display:inline-flex;gap:4px"><input type="checkbox" id="mgNE"> Evening</label>' +
+      '<button class="save" style="margin-top:8px" onclick="ui.addQuick()">Add customer</button></div></div>';
+    box.innerHTML = h; box._names = L.customers.slice();
+  },
+  filterManage: function () {
+    var q = $('mgSearch').value.toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll('.mg-item'), function (it) { it.style.display = it.getAttribute('data-name').indexOf(q) > -1 ? 'flex' : 'none'; });
+  },
+  setUsual: function (i) {
+    var name = $('manageBox')._names[i], m = $('mgM' + i).checked, e = $('mgE' + i).checked;
+    var v = m && e ? 'Both' : m ? 'Morning' : e ? 'Evening' : 'None';
+    Q = Q.filter(function (x) { return !(x.status !== 'done' && x.kind === 'setUsual' && x.name === name); });
+    Q.push({ id: uid(), kind: 'setUsual', name: name, usual: v, status: 'pending' });
+    kvSet('queue', Q); ui.renderBulkPanel(); ui.renderQueue(); backend.sync();
+  },
+  addQuick: function () {
+    var n = $('mgName').value.trim(), m = $('mgNM').checked, e = $('mgNE').checked, L = ui.effLists();
+    if (!n) { show('Enter the customer name.', 'err'); return; }
+    if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
+    Q.push({ id: uid(), kind: 'customer', name: n, phone: '', address: '', opening: '', rate: '', usual: m && e ? 'Both' : m ? 'Morning' : e ? 'Evening' : 'None', fm: '', fe: '', status: 'pending' });
+    kvSet('queue', Q); show('Customer "' + n + '" added.', 'ok'); ui.renderAll(); ui.renderManage(); ui.renderBulkPanel(); backend.sync();
   },
   setSession: function (k) { saleSession = k; ui.renderBulkPanel(); },
   toggleAllCust: function (v) { showAllCust = v; ui.renderBulkPanel(); },
@@ -935,11 +981,15 @@ var ui = {
       out[c] = { Morning: Object.keys(U[c].Morning).length >= 2, Evening: Object.keys(U[c].Evening).length >= 2 };
     });
     var set = Object.assign({}, (D.lists && D.lists.usual) || {});
-    Q.forEach(function (x) { if (x.status !== 'done' && x.kind === 'customer' && x.usual) set[x.name] = x.usual; });
+    Q.forEach(function (x) {
+      if (x.status === 'done') return;
+      if ((x.kind === 'customer' && x.usual) || x.kind === 'setUsual') set[x.name] = x.usual;
+    });
     Object.keys(set).forEach(function (c) {
       var u = set[c];
       if (u === 'Morning' || u === 'Evening' || u === 'Both')
-        out[c] = { Morning: u !== 'Evening', Evening: u !== 'Morning' };
+        out[c] = { Morning: u !== 'Evening', Evening: u !== 'Morning', explicit: true };
+      else if (u === 'None') out[c] = { Morning: false, Evening: false, explicit: true };
     });
     return out;
   },
@@ -1199,6 +1249,7 @@ var ui = {
   qLine: function (x) {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
+    if (x.kind === 'setUsual') return 'List change | ' + x.name + ' | ' + x.usual;
     if (x.kind === 'deleteSale') return 'DELETE sale | ' + x.customer + ' | ' + x.session + ' | ' + fdm(x.date);
     if (x.kind === 'medicine') return 'New medicine | ' + x.name + (x.notes ? ' | ' + x.notes : '');
     var who = x.customer || x.animal || x.category || '',
@@ -1977,7 +2028,7 @@ var backend = {
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : 'save';
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : 'save';
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
