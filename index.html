@@ -3,223 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <meta name="theme-color" content="#1f6140">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <link rel="manifest" href="manifest.json">
 <title>Dairy Farm</title>
 <style>
-  :root {
-    --primary: #1f6140;
-    --primary-light: #e8f0ec;
-    --accent: #25a244;
-    --bg: #f3f6f4;
-    --card-bg: #ffffff;
-    --text: #1b2b22;
-    --text-light: #567;
-    --border: #dbe6df;
-    --error: #b33;
-    --ok: #14532d;
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f3f6f4; color: #1b2b22; font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  header { background: #1f6140; color: #fff; padding: 12px 16px; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+  header b { flex: 1; }
+  #stat { font-size: 11px; font-weight: 500; background: rgba(255,255,255,.18); padding: 4px 9px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  #sheetSwitcher { font-size: 13px; background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  #gear { font-size: 20px; cursor: pointer; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #cfdcd3; position: sticky; top: 48px; z-index: 9; }
+  .tab { flex: 1; text-align: center; padding: 12px 4px; font-size: 14px; font-weight: 600; color: #567; cursor: pointer; }
+  .tab.on { color: #1f6140; border-bottom: 3px solid #1f6140; }
+  main { padding: 14px; max-width: 700px; margin: auto; }
+  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #456; font-weight: 500; }
+  input, select { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #b9c9bf; border-radius: 10px; background: #fff; }
+  input[type="date"], input[type="month"] { padding: 12px; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .t { padding: 14px 6px; border-radius: 10px; border: 2px solid #cfdcd3; background: #fff; font-size: 14px; text-align: center; cursor: pointer; user-select: none; }
+  .t.on { background: #1f6140; color: #fff; border-color: #1f6140; }
+  button { font-family: inherit; cursor: pointer; }
+  button.save { width: 100%; margin-top: 18px; padding: 16px; font-size: 17px; font-weight: 600; border: 0; border-radius: 12px; background: #1f6140; color: #fff; }
+  button.save:disabled { opacity: 0.6; }
+  button.wa { width: 100%; margin-top: 12px; padding: 14px; font-size: 16px; font-weight: 600; border: 0; border-radius: 12px; background: #25a244; color: #fff; }
+  button.sm { padding: 6px 10px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
+  button.refresh { background: #e8f0ec; border: 1px solid #b9c9bf; color: #1f6140; }
+  button.sel { padding: 10px 14px; border: 1px solid #b9c9bf; background: #fff; border-radius: 8px; font-size: 13px; margin-left: 6px; }
+  button.sel.on { background: #1f6140; color: #fff; border-color: #1f6140; }
+  #msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; font-size: 14px; }
+  .ok { background: #d9f2e1; color: #14532d; }
+  .err { background: #fadada; color: #b33; }
+  .warn { background: #fff1c9; color: #8a6d1b; }
+  .bill { margin-top: 10px; font-size: 18px; font-weight: 600; color: #1f6140; }
+  .rec { font-size: 13px; padding: 7px 0; border-bottom: 1px solid #dde; }
+  .qi { font-size: 13px; padding: 8px; margin-top: 6px; border-radius: 8px; background: #fff1c9; }
+  .qi.conflict, .qi.error { background: #fadada; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { padding: 8px 12px; border-radius: 18px; border: 1px solid #b9c9bf; background: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .chip.active { background: #1f6140; color: #fff; border-color: #1f6140; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 12px 0; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #dbe6df; }
+  .card small { color: #567; display: block; font-size: 11px; margin-bottom: 4px; }
+  .card b { font-size: 19px; display: block; }
+  .pos { color: #1f6140; }
+  .neg { color: #b33; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; font-size: 13px; margin-top: 8px; }
+  td, th { padding: 6px 8px; border-bottom: 1px solid #e3ebe6; text-align: right; }
+  td:first-child, th:first-child { text-align: left; }
+  th { background: #f0f6f4; color: #456; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  h4 { margin: 18px 0 6px; font-size: 15px; color: #456; border-bottom: 1px solid #dde; padding-bottom: 4px; }
+  .stamp { font-size: 11px; color: #678; text-align: right; margin-top: 6px; }
+  .who { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .setup-card { background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .setup-card h3 { margin-top: 0; font-size: 16px; color: #1f6140; }
+  .key-row { display: flex; gap: 8px; margin-top: 10px; }
+  .key-row input { flex: 1; }
+  .key-row button { width: auto; padding: 10px 16px; font-size: 14px; }
+  .offline-badge { display: inline-block; background: #b33; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .online-badge { display: inline-block; background: #25a244; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  #pull-to-refresh { display: none; text-align: center; padding: 8px; font-size: 12px; color: #678; background: #e8f0ec; border-radius: 8px; margin: 8px 0; }
+  #bulkPanel { margin-top: 16px; background: #fff; border: 1px solid #dbe6df; border-radius: 12px; padding: 12px; display: none; }
+  #bulkPanel h4 { margin-top: 0; font-size: 15px; color: #1f6140; border-bottom: 1px solid #dde; padding-bottom: 6px; }
+  table.bulk { font-size: 14px; }
+  table.bulk th { background: #1f6140; color: #fff; font-size: 12px; }
+  table.bulk td { padding: 8px 6px; font-size: 14px; }
+  input.bulk-input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #b9c9bf; border-radius: 8px; background: #fff; text-align: right; }
+  .bulk-hint { font-size: 12px; color: #678; margin-top: 6px; }
+  #banner { display: none; background: #fff1c9; color: #8a6d1b; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #e6d79a; }
+  @media (max-width: 480px) {
+    .row2 { grid-template-columns: 1fr; }
+    .types { grid-template-columns: 1fr 1fr; }
   }
-
-  [data-theme="dark"] {
-    --bg: #121212;
-    --card-bg: #1e1e1e;
-    --text: #e0e0e0;
-    --text-light: #a0a0a0;
-    --border: #333;
-    --primary-light: #1a2e24;
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-  }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 16px;
-    line-height: 1.5;
-    transition: background 0.3s, color 0.3s;
-  }
-
-  header {
-    background: var(--primary);
-    color: #fff;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: var(--shadow);
-  }
-  header b { flex: 1; font-size: 1.1rem; letter-spacing: -0.02em; }
-
-  #themeToggle { font-size: 20px; cursor: pointer; padding: 4px; }
-
-  .tabs {
-    display: flex;
-    background: var(--card-bg);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 52px;
-    z-index: 90;
-    padding: 0 8px;
-  }
-  .tab {
-    flex: 1;
-    text-align: center;
-    padding: 14px 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-light);
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: all 0.2s;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .tab.on { color: var(--primary); border-bottom-color: var(--primary); }
-
-  main { padding: 16px; max-width: 800px; margin: auto; animation: fadeIn 0.3s ease-out; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--card-bg);
-    border-radius: 16px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-    transition: transform 0.2s;
-  }
-
-  label { display: block; margin: 16px 0 6px; font-size: 14px; color: var(--text-light); font-weight: 600; }
-
-  input, select {
-    width: 100%;
-    padding: 14px;
-    font-size: 16px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    background: var(--card-bg);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  input:focus { border-color: var(--primary); }
-
-  button.save {
-    width: 100%;
-    padding: 16px;
-    font-size: 16px;
-    font-weight: 700;
-    border: 0;
-    border-radius: 12px;
-    background: var(--primary);
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(31, 97, 64, 0.3);
-    margin-top: 20px;
-    cursor: pointer;
-  }
-  button.save:active { transform: scale(0.98); }
-
-  .bulk-input { border-width: 1px; padding: 10px; border-radius: 8px; text-align: center; }
-
-  /* Charts Container */
-  .chart-container { margin: 20px 0; height: 250px; position: relative; }
-
-  #sync-loader { position: fixed; top: 0; left: 0; width: 0; height: 3px; background: var(--accent); z-index: 1001; transition: width 0.3s; }
-
-  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; text-transform: uppercase; }
-  .badge-online { background: #25a244; color: #fff; }
-  .badge-offline { background: #b33; color: #fff; }
-
-  .rec {
-    background: var(--card-bg);
-    padding: 12px;
-    border-radius: 12px;
-    margin-bottom: 8px;
-    border-left: 4px solid var(--primary);
-    font-size: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.2s;
-  }
-  .swipe-item { cursor: pointer; position: relative; }
-  .swipe-item button { opacity: 0; position: absolute; right: 16px; transition: opacity 0.2s; }
-  .swipe-item:hover button, .swipe-item.swiping button { opacity: 1; }
-
-  #yearContent h4 { color: var(--primary); }
-
-  table.bulk thead th { top: 104px; }
-
 </style>
 </head>
 <body>
-<div id="sync-loader"></div>
 <header>
   <b>Dairy Farm</b>
-  <span id="themeToggle" onclick="ui.toggleTheme()">🌙</span>
   <span id="stat" onclick="ui.sync()">...</span>
-  <span id="gear" onclick="ui.showSetup()">⚙</span>
+  <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
+  <span id="gear" onclick="ui.showSetup()">&#9881;</span>
 </header>
 
 <div id="banner"></div>
+<div id="pull-to-refresh">Pull down to refresh</div>
 
 <main id="pgSetup" style="display:none">
-  <div class="card">
-    <h3 style="margin-top:0; color:var(--primary)">Initial Setup</h3>
-    <p style="font-size:14px; color:var(--text-light)">Connect your farm data to Google Sheets to get started.</p>
-
-    <label>Web App Deployment URL</label>
+  <div class="setup-card">
+    <h3>Connect to your Google Sheet</h3>
+    <label>Web app link (ends with /exec)</label>
     <input id="s_url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-
-    <label>Secret Access Key</label>
-    <div style="display: flex; gap: 8px;">
-      <input id="s_key" type="password" autocomplete="off" placeholder="••••••••">
-      <button class="save" id="s_show" style="width: 50px; margin-top:0; padding: 0;">👁</button>
+    <label>Secret key</label>
+    <div class="key-row">
+      <input id="s_key" type="text" autocomplete="off">
+      <button class="save" id="s_show" style="padding:10px 16px">&#128065;</button>
     </div>
-
-    <label>Your Display Name</label>
-    <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad Satti">
-
-    <button class="save" id="s_go">Establish Connection</button>
-    <div id="s_msg" style="margin-top:12px; font-size:14px; text-align:center;"></div>
+    <label>Your name (saved with every entry you make)</label>
+    <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad">
+    <label>Spreadsheet ID (optional - to switch to a new year sheet)</label>
+    <input id="s_ssid" type="text" autocomplete="off" placeholder="Paste Spreadsheet ID to sync with another year">
+    <button class="save" id="s_go">Save and connect</button>
+    <div id="s_msg" style="margin-top:12px"></div>
   </div>
 </main>
 
 <div id="app" style="display:none">
 <div class="tabs">
-  <div class="tab on" id="tabE">Entry</div>
-  <div class="tab" id="tabR">Insights</div>
-  <div class="tab" id="tabC">Clients</div>
-  <div class="tab" id="tabM">Med</div>
-  <div class="tab" id="tabY">Admin</div>
+  <div class="tab on" id="tabE">Enter</div>
+  <div class="tab" id="tabR">Report</div>
+  <div class="tab" id="tabC">Customers</div>
+  <div class="tab" id="tabM">Medicine</div>
+  <div class="tab" id="tabY">Years</div>
 </div>
 
 <main id="pgEnter">
   <label>Date</label>
   <input type="date" id="date">
   <label>What do you want to enter?</label>
-  <select id="typeSelect" onchange="ui.selectType(this.value)" style="margin-bottom:12px;">
-    <option value="">-- Choose Entry Type --</option>
-  </select>
-  <div class="types" id="types" style="display:none;"></div>
+  <div class="types" id="types"></div>
   <div id="fields"></div>
   <div class="bill" id="bill"></div>
   <div class="bill" id="mstat" style="font-size:14px;color:#a55"></div>
   <button class="save" id="save">Save entry</button>
   <div id="msg"></div>
-  <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:10px;">
-      <h4 style="margin-top:0">Recent entries</h4>
-      <input type="text" id="recentSearch" placeholder="Filter recent entries..." oninput="ui.filterRecent()" style="margin-bottom:8px;">
-      <div id="recent"></div>
+
+  <div id="bulkPanel">
+    <h4 id="bulkTitle">Daily Bulk Entry</h4>
+
+    <div id="sessionBar" style="margin-top:10px"></div>
+    <div id="customerSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+      <label style="font-weight:600">Select Customers for Bulk Milk Sale</label>
+      <div id="selectedCustomersList" style="margin-top:8px; font-size:13px; color:#567;"></div>
+      <div id="customerSelectionContent" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="animalSelectionPanel" style="margin-top:12px; padding:12px; background:#fff; border:1px solid #dbe6df; border-radius:12px; display:none;">
+      <label style="font-weight:600">Select Animals for Bulk Milk Production</label>
+      <div id="selectedAnimalsList" style="margin-top:8px; font-size:13px; color:#567;"></div>
+      <div id="animalSelectionContent" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="dayCheck"></div>
+    <div id="bulkTable"></div>
+    <div class="bulk-hint" id="bulkHint">Leave blank for animals/customers with no activity today. Green boxes are fixed daily quantities - just press Save.</div>
+    <button class="save" id="bulkSave">Save All Entries</button>
   </div>
+
+  <div id="queue"></div>
+  <h4>Recent entries</h4>
+  <div id="recent"></div>
 </main>
 
 <main id="pgRep" style="display:none">
@@ -230,21 +165,21 @@
       <div class="chip" onclick="ui.setReportScope('all')">All Years Combined</div>
     </div>
   </div>
-  <label style="font-size:13px;">Period / Range</label>
-  <select id="datePreset" onchange="ui.handlePreset(this.value)" style="margin-bottom:8px;">
-    <option value="today">Today</option>
-    <option value="yest">Yesterday</option>
-    <option value="month" selected>This Month</option>
-    <option value="last">Last Month</option>
-    <option value="year">This Year</option>
-    <option value="custom">Custom Range...</option>
-  </select>
-  <div class="row2" id="customDateRow" style="display:none;">
-    <div><label>From</label><input type="date" id="rf"></div>
-    <div><label>To</label><input type="date" id="rt"></div>
+  <div class="chips">
+    <div class="chip rchip" data-p="today">Today</div>
+    <div class="chip rchip" data-p="yest">Yesterday</div>
+    <div class="chip rchip" data-p="month">This Month</div>
+    <div class="chip rchip" data-p="last">Last Month</div>
+    <div class="chip rchip" data-p="year">This Year</div>
+  </div>
+  <label>Pick a month</label>
+  <input type="month" id="mpick">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="rf"></div>
+    <div><label>Custom to</label><input type="date" id="rt"></div>
   </div>
   <div class="stamp" id="stamp"></div>
-  <button class="refresh" style="margin-top:8px" onclick="ui.loadReport()">Refresh</button>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadReport()">Refresh report</button>
   <button class="save" style="margin-top:8px" onclick="ui.exportPDF()">Download PDF</button>
   <div id="rep"></div>
 </main>
@@ -258,18 +193,11 @@
     <div class="chip cchip" data-p="last">Last Month</div>
     <div class="chip cchip" data-p="year">This Year</div>
   </div>
-  <label style="font-size:13px;">Period / Range</label>
-  <select id="datePresetCust" onchange="ui.handlePresetCust(this.value)" style="margin-bottom:8px;">
-    <option value="today">Today</option>
-    <option value="yest">Yesterday</option>
-    <option value="month" selected>This Month</option>
-    <option value="last">Last Month</option>
-    <option value="year">This Year</option>
-    <option value="custom">Custom Range...</option>
-  </select>
-  <div class="row2" id="customDateRowCust" style="display:none;">
-    <div><label>From</label><input type="date" id="cf"></div>
-    <div><label>To</label><input type="date" id="ct"></div>
+  <label>Pick a month</label>
+  <input type="month" id="cm">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="cf"></div>
+    <div><label>Custom to</label><input type="date" id="ct"></div>
   </div>
   <div class="stamp" id="cstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadCust()">Refresh</button>
@@ -287,19 +215,7 @@
     <div id="medMsg" style="margin-top:10px"></div>
   </div>
 
-  <label style="font-size:13px;">Period / Range</label>
-  <select id="datePresetMed" onchange="ui.handlePresetMed(this.value)" style="margin-bottom:8px;">
-    <option value="today">Today</option>
-    <option value="yest">Yesterday</option>
-    <option value="month" selected>This Month</option>
-    <option value="last">Last Month</option>
-    <option value="year">This Year</option>
-    <option value="custom">Custom Range...</option>
-  </select>
-  <div class="row2" id="customDateRowMed" style="display:none;">
-    <div><label>From</label><input type="date" id="mf"></div>
-    <div><label>To</label><input type="date" id="mt"></div>
-  </div>
+  <h4 style="margin-top:0">Medicine List</h4>
   <input type="text" id="medSearch" placeholder="Search medicine or use..." oninput="ui.filterMed()" style="margin-bottom:10px;">
   <div class="stamp" id="mstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
@@ -321,7 +237,6 @@
       <label>Secret Key</label>
       <input type="text" id="y_key" placeholder="API Secret Key">
       <button class="save" id="y_add" style="margin-top:12px;">Save Year Deployment</button>
-      <button class="refresh" style="margin-top:8px; width:100%;" onclick="ui.exportLocalBackup()">Download Local Backup (JSON)</button>
       <div id="y_msg" style="margin-top:8px;"></div>
     </div>
   </div>
@@ -337,19 +252,19 @@ var reportScope = 'current';
 
 var F = {
   'Milk Production': [['animal','Animal','animals'],['morning','Morning (L)','num'],['evening','Evening (L)','num'],['fat','Fat % (optional)','num'],['notes','Notes','txt']],
-  'Milk Sale': [['customer','Customer','customers'],['litres','Litres Sold','num'],['rate','Rate per Litre','num'],['notes','Notes','txt']],
+  'Milk Sale': [['customer','Customer','customers'],['session','Session','sessions'],['litres','Litres Sold','num'],['rate','Rate per Litre','num'],['notes','Notes','txt']],
   'Payment Received': [['customer','Customer','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
   'Expense': [['category','Category','expCats'],['split'],['notes','Notes','txt']],
   'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
   'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
-  'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num']],
+  'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num'],['csess','Usual session','sessionsB'],['cfm','Fixed morning litres per day (optional)','num'],['cfe','Fixed evening litres per day (optional)','num']],
   'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
 };
 
 var NEED = {
   'Milk Production': ['animal'],
-  'Milk Sale': ['customer', 'litres', 'rate'],
+  'Milk Sale': ['customer', 'session', 'litres', 'rate'],
   'Payment Received': ['customer', 'amount'],
   'Expense': ['category'],
   'Animal Purchase': ['animal'],
@@ -363,6 +278,7 @@ var KINDS = ['Cow', 'Buffalo', 'Heifer', 'Calf', 'Bull'];
 var SPLIT = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
 var SIMPLE = { 'New Customer': 1, 'New Animal': 1 };
 
+var DRAFT = {}, saleSession = (new Date().getHours() < 14) ? 'Morning' : 'Evening', showAllCust = false;
 var selectedCustomers = new Set();
 var selectedAnimals = new Set();
 
@@ -402,27 +318,22 @@ function esc(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
-function $(i) { return document.getElementById(i); }
 function show(t, c) {
-  var m = document.getElementById('msg');
-  if (!m) return;
+  var m = $('msg');
   m.className = c;
   m.textContent = t;
   m.style.display = 'block';
   setTimeout(function () { m.style.display = 'none'; }, 6000);
 }
-function safe(el, prop, val) { if (el) el[prop] = val; }
 function showMed(t, c) {
-  var m = document.getElementById('medMsg');
-  if (!m) return;
+  var m = $('medMsg');
   m.className = c;
   m.textContent = t;
   m.style.display = 'block';
   setTimeout(function () { m.style.display = 'none'; }, 6000);
 }
 function banner(t) {
-  var b = document.getElementById('banner');
-  if (!b) return;
+  var b = $('banner');
   b.textContent = t;
   b.style.display = 'block';
 }
@@ -498,29 +409,17 @@ function kvSet(k, v) {
 var ui = {
   _bulkMode: true,
   openApp: function () {
-    var pgSetup = document.getElementById('pgSetup');
-    var app = document.getElementById('app');
-    var dateEl = document.getElementById('date');
-    if (pgSetup) pgSetup.style.display = 'none';
-    if (app) app.style.display = 'block';
-    if (dateEl && !dateEl.value) dateEl.value = ymd(new Date());
+    $('pgSetup').style.display = 'none';
+    $('app').style.display = 'block';
+    if (!$('date').value) $('date').value = ymd(new Date());
     ui.renderTypes();
     ui.renderBulkPanel();
     ui.renderAll();
     ui.updateSheetSwitcher();
-    kvGet('theme').then(function(t){
-        var themeToggle = document.getElementById('themeToggle');
-        if(t && themeToggle) {
-            document.body.setAttribute('data-theme', t);
-            themeToggle.textContent = t === 'dark' ? '☀️' : '🌙';
-        }
-    });
   },
   showSetup: function () {
-    var app = document.getElementById('app');
-    var pgSetup = document.getElementById('pgSetup');
-    if (app) app.style.display = 'none';
-    if (pgSetup) pgSetup.style.display = 'block';
+    $('app').style.display = 'none';
+    $('pgSetup').style.display = 'block';
     if (CFG) {
       $('s_url').value = CFG.url;
       $('s_key').value = CFG.key;
@@ -529,14 +428,12 @@ var ui = {
     }
   },
   setStat: function () {
-    var statEl = document.getElementById('stat');
-    if (!statEl) return;
     var w = ui.waiting();
     var t = D && D.at ? new Date(D.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'never';
     var conn = navigator.onLine;
-    var badge = conn ? '<span class="badge badge-online">Online</span>' : '<span class="badge badge-offline">Offline</span>';
+    var badge = conn ? '<span class="online-badge">Online</span>' : '<span class="offline-badge">Offline</span>';
     var txt = busy ? 'Syncing... ' : (conn ? 'Online ' : 'Offline ');
-    statEl.innerHTML = txt + (w ? '· ' + w + ' waiting ' : '') + (!busy && online ? '· ' + t : '') + ' ' + badge;
+    $('stat').innerHTML = txt + (w ? '· ' + w + ' waiting ' : '') + (!busy && online ? '· ' + t : '') + ' ' + badge;
   },
   waiting: function () {
     return Q.filter(function (x) { return x.status === 'pending'; }).length;
@@ -546,40 +443,40 @@ var ui = {
     ui.renderFields(true);
     ui.renderQueue();
     ui.renderRecent();
-    var cs = document.getElementById('csel');
-    if (cs) {
-      var cur = cs.value;
-      cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
-        return '<option>' + esc(c) + '</option>';
-      }).join('');
-      cs.value = cur;
-    }
-    if (document.getElementById('pgRep') && document.getElementById('pgRep').style.display !== 'none' && document.getElementById('rf').value) ui.loadReport();
-    if (document.getElementById('pgCust') && document.getElementById('pgCust').style.display !== 'none' && document.getElementById('cf').value) ui.loadCust();
+    var cs = $('csel'), cur = cs.value;
+    cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
+      return '<option>' + esc(c) + '</option>';
+    }).join('');
+    cs.value = cur;
+    if ($('pgRep').style.display !== 'none' && $('rf').value) ui.loadReport();
+    if ($('pgCust').style.display !== 'none' && $('cf').value) ui.loadCust();
   },
   updateSheetSwitcher: function () {
-    // sheetSwitcher element was removed - sheet info now shown in header stat
-    var statEl = document.getElementById('stat');
-    if (!statEl) return;
-    if (CFG) {
-      statEl.title = 'Connected: ' + CFG.name;
+    var el = $('sheetSwitcher');
+    if (D && D.sheets && D.sheets.length) {
+      var active = D.sheets.find(function (s) { return s.active; }) || D.sheets[0];
+      el.textContent = (active.year || 'Sheet') + ' • ' + active.name;
+    } else if (CFG) {
+      el.textContent = 'Connected';
+    } else {
+      el.textContent = 'Select Year';
     }
   },
   renderTypes: function () {
-    var sel = $('typeSelect');
-    if (sel) {
-      var cur = type;
-      sel.innerHTML = '<option value="">-- Choose Entry Type --</option>' + Object.keys(F).map(function(k) {
-        return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(k) + '</option>';
-      }).join('');
-    }
-  },
-  selectType: function (val) {
-    type = val;
-    selectedCustomers.clear();
-    selectedAnimals.clear();
-    ui.renderFields();
-    ui.renderBulkPanel();
+    $('types').innerHTML = '';
+    Object.keys(F).forEach(function (k) {
+      var b = document.createElement('div');
+      b.className = 't' + (k === type ? ' on' : '');
+      b.textContent = k;
+      b.onclick = function () {
+        type = k;
+        selectedCustomers.clear();
+        ui.renderTypes();
+        ui.renderFields();
+        ui.renderBulkPanel();
+      };
+      $('types').appendChild(b);
+    });
   },
   toggleBulkMode: function () {
     ui._bulkMode = !ui._bulkMode;
@@ -596,6 +493,8 @@ var ui = {
       animalKinds: (D.lists && D.lists.animalKinds) || {},
       partners: (D.lists && D.lists.partners || []),
       rates: Object.assign({}, (D.lists && D.lists.rates) || {}),
+      sessions: ['Morning', 'Evening'],
+      sessionsB: ['Morning', 'Evening', 'Both'],
       kinds: KINDS
     };
     Q.forEach(function (x) {
@@ -655,11 +554,11 @@ var ui = {
         if (type === 'Milk Sale') {
           custPanel.style.display = 'block';
           animPanel.style.display = 'none';
-          ui.renderCustomerSelection();
+          if (!(keep && $('customerSelectionContent').innerHTML)) ui.renderCustomerSelection();
         } else if (type === 'Milk Production') {
           custPanel.style.display = 'none';
           animPanel.style.display = 'block';
-          ui.renderAnimalSelection();
+          if (!(keep && $('animalSelectionContent').innerHTML)) ui.renderAnimalSelection();
         } else {
           custPanel.style.display = 'none';
           animPanel.style.display = 'none';
@@ -887,17 +786,33 @@ var ui = {
         }
       }
       if (type === 'Milk Sale' && r.t === 'Milk Sale') {
-        if (!existing[r.c]) existing[r.c] = { l: r.l || '' };
-        else if (r.l !== '' && r.l != null) existing[r.c].l = r.l;
+        if (!existing[r.c]) existing[r.c] = { m: '', e: '', r: '' };
+        if (r.s === 'Morning' && r.l !== '' && r.l != null) existing[r.c].m = r.l;
+        if (r.s === 'Evening' && r.l !== '' && r.l != null) existing[r.c].e = r.l;
+        if (r.r !== '' && r.r != null) existing[r.c].r = r.r;
       }
     });
 
+    // keep what was typed so toggling customers or session never wipes the table
+    ui.stashDraft();
+    var draft = DRAFT[type + '|' + date] || {};
+    var usualMap = type === 'Milk Sale' ? ui.usual(date) : {};
+    var fixedMap = type === 'Milk Sale' ? ui.fixed() : {};
     var items;
     if (type === 'Milk Production') {
       items = selectedAnimals.size > 0 ? Array.from(selectedAnimals) : L.animals;
+    } else if (selectedCustomers.size > 0) {
+      items = Array.from(selectedCustomers);
+    } else if (showAllCust) {
+      items = L.customers;
     } else {
-      items = selectedCustomers.size > 0 ? Array.from(selectedCustomers) : L.customers;
+      items = L.customers.filter(function (c) {
+        var u = usualMap[c];
+        if (!u || (!u.Morning && !u.Evening)) return true;
+        return saleSession === 'Both' ? true : !!u[saleSession];
+      });
     }
+    if (type === 'Milk Sale') ui.renderSessionBar(items.length, L.customers.length);
 
     if (!items.length) {
       tableDiv.innerHTML = '<div class="rec">No ' + (type === 'Milk Production' ? 'animals' : 'customers') + ' found. Add some first.</div>';
@@ -905,73 +820,156 @@ var ui = {
       return;
     }
 
-    var html = '<table class="bulk" style="position:relative;"><thead style="position:sticky; top:0; z-index:5;"><tr>';
+    var showM = saleSession !== 'Evening', showE = saleSession !== 'Morning';
+    var html = '<table class="bulk"><tr>';
     if (type === 'Milk Production') {
       html += '<th>Animal</th><th>Morning (L)</th><th>Evening (L)</th>';
     } else {
-      html += '<th>Customer</th><th>Rate (Rs/L)</th><th>Litres</th><th>Amount (Rs)</th>';
+      html += '<th>Customer</th><th>Rate (Rs/L)</th>' + (showM ? '<th>Morning (L)</th>' : '') + (showE ? '<th>Evening (L)</th>' : '') + '<th>Amount (Rs)</th>';
     }
-    html += '</tr></thead><tbody>';
+    html += '</tr>';
 
     items.forEach(function (name, idx) {
       var ex = existing[name] || {};
-      var mVal = type === 'Milk Production' ? (ex.m !== undefined ? ex.m : '') : '';
-      var eVal = type === 'Milk Production' ? (ex.e !== undefined ? ex.e : '') : '';
-      var rateVal = type === 'Milk Sale' ? (L.rates[name] || '') : '';
-      var lVal = type === 'Milk Sale' ? (ex.l !== undefined ? ex.l : '') : '';
+      var dr = draft[name] || {};
+      var fx = type === 'Milk Sale' ? (fixedMap[name] || {}) : {};
+      var mVal = dr.m !== undefined ? dr.m : (ex.m !== undefined && ex.m !== '' ? ex.m : (fx.m || ''));
+      var eVal = dr.e !== undefined ? dr.e : (ex.e !== undefined && ex.e !== '' ? ex.e : (fx.e || ''));
+      var mFix = fx.m && String(mVal) === String(fx.m), eFix = fx.e && String(eVal) === String(fx.e);
+      var rateVal = type === 'Milk Sale' ? (dr.r !== undefined ? dr.r : (ex.r || L.rates[name] || '')) : '';
 
-      html += '<tr><td style="text-align:left;">' + esc(name) + '</td>';
+      var us = (type === 'Milk Sale' && usualMap[name]) || {};
+      html += '<tr><td>' + esc(name) + (us.Morning && us.Evening ? ' <small>(both)</small>' : '') + '</td>';
       if (type === 'Milk Production') {
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0"></td>';
       } else {
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="rate" oninput="ui.calcBulkTotals()"></td>';
-        html += '<td><input class="bulk-input" type="number" step="any" id="b_l_' + idx + '" value="' + esc(lVal) + '" placeholder="0" oninput="ui.calcBulkTotals()"></td>';
+        html += '<td><input class="bulk-input" type="number" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="rate"></td>';
+        if (showM) html += '<td><input class="bulk-input" type="number" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="0"' + (mFix ? ' style="background:#e3f4e6"' : (us.Morning && mVal === '' ? ' style="background:#fff8e1"' : '')) + '></td>';
+        if (showE) html += '<td><input class="bulk-input" type="number" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="0"' + (eFix ? ' style="background:#e3f4e6"' : (us.Evening && eVal === '' ? ' style="background:#fff8e1"' : '')) + '></td>';
         html += '<td><span id="b_amt_' + idx + '">0</span></td>';
       }
       html += '</tr>';
     });
-    html += '</tbody><tfoot><tr style="background:#f0f6f4; font-weight:bold; position:sticky; bottom:0; z-index:5;">';
-    if (type === 'Milk Production') {
-      html += '<td>Total</td><td id="bt_m">0</td><td id="bt_e">0</td>';
-    } else {
-      html += '<td>Total</td><td></td><td id="bt_l">0</td><td id="bt_amt">0</td>';
-    }
-    html += '</tr></tfoot></table>';
+    html += '</table>';
 
     tableDiv.innerHTML = html;
     saveBtn.style.display = 'block';
-    ui.calcBulkTotals();
+
+    if (type === 'Milk Sale') {
+      items.forEach(function (name, idx) {
+        var rateInp = $('b_r_' + idx);
+        var mInp2 = $('b_m_' + idx), eInp2 = $('b_e_' + idx);
+        var amtSpan = $('b_amt_' + idx);
+        function calc() { amtSpan.textContent = fmt(num(rateInp.value) * ((mInp2 ? num(mInp2.value) : 0) + (eInp2 ? num(eInp2.value) : 0))); }
+        if (rateInp) rateInp.oninput = calc;
+        if (mInp2) mInp2.oninput = calc;
+        if (eInp2) eInp2.oninput = calc;
+        calc();
+      });
+    }
 
     panel._bulkItems = items;
     panel._bulkType = type;
+    panel._bulkDate = date;
+    ui.renderDayCheck();
   },
-  calcBulkTotals: function() {
-      var L = ui.effLists();
-      var items = type === 'Milk Production' ? L.animals : L.customers;
-      if (ui._bulkMode && (type === 'Milk Production' || type === 'Milk Sale')) {
-          var tm = 0, te = 0, tl = 0, tamt = 0;
-          items.forEach(function(name, idx) {
-              if (type === 'Milk Production') {
-                  tm += num($('b_m_' + idx).value);
-                  te += num($('b_e_' + idx).value);
-              } else {
-                  var r = num($('b_r_' + idx).value);
-                  var l = num($('b_l_' + idx).value);
-                  var a = r * l;
-                  $('b_amt_' + idx).textContent = a.toFixed(2);
-                  tl += l;
-                  tamt += a;
-              }
-          });
-          if (type === 'Milk Production') {
-              if ($('bt_m')) $('bt_m').textContent = tm.toFixed(2);
-              if ($('bt_e')) $('bt_e').textContent = te.toFixed(2);
-          } else {
-              if ($('bt_l')) $('bt_l').textContent = tl.toFixed(2);
-              if ($('bt_amt')) $('bt_amt').textContent = tamt.toFixed(2);
-          }
-      }
+  stashDraft: function () {
+    var panel = $('bulkPanel');
+    if (!panel || !panel._bulkItems || !panel._bulkDate) return;
+    var key = panel._bulkType + '|' + panel._bulkDate, d = DRAFT[key] || (DRAFT[key] = {});
+    panel._bulkItems.forEach(function (n, i) {
+      ['m', 'e', 'r'].forEach(function (k) {
+        var el = $('b_' + k + '_' + i);
+        if (el) { (d[n] || (d[n] = {}))[k] = el.value; }
+      });
+    });
+  },
+  moveSale: function (d, c, sess) {
+    var to = sess === 'Morning' ? 'Evening' : 'Morning';
+    var r = ui.rows().filter(function (x) { return x.t === 'Milk Sale' && x.d === d && x.c === c && x.s === sess; })[0];
+    if (!r) return;
+    var clash = ui.rows().some(function (x) { return x.t === 'Milk Sale' && x.d === d && x.c === c && x.s === to; });
+    if (!confirm('Move ' + c + ' ' + r.l + ' L from ' + sess + ' to ' + to + ' on ' + fd(d) + '?' + (clash ? ' (replaces the existing ' + to + ' sale)' : ''))) return;
+    ui.delSaleQuiet(d, c, sess);
+    Q.push({ id: uid(), date: d, type: 'Milk Sale', animal: '', customer: c, morning: '', evening: '', litres: String(r.l), rate: String(r.r), amount: '',
+      category: '', notes: r.n || '', partner: '', fat: '', session: to, by: CFG.name, force: clash, status: 'pending' });
+    kvSet('queue', Q); show('Moved to ' + to + '.', 'ok'); ui.renderAll(); backend.sync();
+  },
+  delSaleQuiet: function (d, c, sess) {
+    var key = 'sale|' + d + '|' + c + '|' + sess;
+    Q = Q.filter(function (x) { return !(x.status !== 'done' && ui.isEntry(x) && ui.overrideKey(ui.qObj(x)) === key); });
+    if (D.entries.some(function (r) { return r[0] === d && r[1] === 'Milk Sale' && r[3] === c && r[15] === sess; }))
+      Q.push({ id: uid(), kind: 'deleteSale', date: d, customer: c, session: sess, by: CFG.name, status: 'pending' });
+  },
+  fixed: function () {
+    var F2 = {}, src = (D.lists && D.lists.fixed) || {};
+    Object.keys(src).forEach(function (c) { F2[c] = { m: src[c][0] || '', e: src[c][1] || '' }; });
+    Q.forEach(function (x) {
+      if (x.status !== 'done' && x.kind === 'customer' && (x.fm || x.fe)) F2[x.name] = { m: x.fm || '', e: x.fe || '' };
+    });
+    return F2;
+  },
+  renderSessionBar: function (shown, total) {
+    var bar = $('sessionBar'); if (!bar) return;
+    if (type !== 'Milk Sale') { bar.innerHTML = ''; return; }
+    var h = '<label style="font-weight:600">Session</label><div class="chips">';
+    ['Morning', 'Evening', 'Both'].forEach(function (k) {
+      h += '<div class="chip' + (saleSession === k ? ' active' : '') + '" onclick="ui.setSession(\'' + k + '\')">' + k + '</div>';
+    });
+    h += '</div><label style="font-size:13px;display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" ' + (showAllCust ? 'checked' : '') + ' onchange="ui.toggleAllCust(this.checked)"> Show all customers (' + shown + ' of ' + total + ' shown)</label>';
+    bar.innerHTML = h;
+  },
+  setSession: function (k) { saleSession = k; ui.renderBulkPanel(); },
+  toggleAllCust: function (v) { showAllCust = v; ui.renderBulkPanel(); },
+  usual: function (date) {
+    // which sessions each customer normally buys (days with that session in the 30 days before `date`)
+    var from = ymd(new Date(new Date(date + 'T00:00:00').getTime() - 30 * 86400000)), U = {};
+    ui.rows().forEach(function (r) {
+      if (r.t !== 'Milk Sale' || !r.s || r.d >= date || r.d < from) return;
+      var u = U[r.c] || (U[r.c] = { Morning: {}, Evening: {} });
+      u[r.s][r.d] = 1;
+    });
+    var out = {};
+    Object.keys(U).forEach(function (c) {
+      out[c] = { Morning: Object.keys(U[c].Morning).length >= 2, Evening: Object.keys(U[c].Evening).length >= 2 };
+    });
+    var set = Object.assign({}, (D.lists && D.lists.usual) || {});
+    Q.forEach(function (x) { if (x.status !== 'done' && x.kind === 'customer' && x.usual) set[x.name] = x.usual; });
+    Object.keys(set).forEach(function (c) {
+      var u = set[c];
+      if (u === 'Morning' || u === 'Evening' || u === 'Both')
+        out[c] = { Morning: u !== 'Evening', Evening: u !== 'Morning' };
+    });
+    return out;
+  },
+  renderDayCheck: function () {
+    var box = $('dayCheck'); if (!box) return;
+    if (type !== 'Milk Sale' || !$('date').value) { box.innerHTML = ''; return; }
+    var date = $('date').value, U = ui.usual(date), have = {};
+    ui.rows().forEach(function (r) {
+      if (r.t === 'Milk Sale' && r.d === date && r.s) (have[r.c] || (have[r.c] = {}))[r.s] = 1;
+    });
+    var miss = [];
+    Object.keys(U).sort(natSort).forEach(function (c) {
+      ['Morning', 'Evening'].forEach(function (sess) {
+        if (U[c][sess] && !(have[c] && have[c][sess])) miss.push(c + ' (' + sess + ')');
+      });
+    });
+    box.innerHTML = miss.length
+      ? '<div class="rec" style="background:#fff8e1;padding:8px;border-radius:8px;margin-top:10px"><b>Usually buys, not entered for ' + fd(date) + ':</b><br>' + miss.map(esc).join(', ') + '</div>'
+      : '<div class="rec" style="color:#1f6140">All usual morning/evening sales are entered for ' + fd(date) + '.</div>';
+  },
+  delSale: function (d, c, sess) {
+    if (!confirm('Delete ' + (sess || '') + ' sale of ' + c + ' on ' + fd(d) + '?')) return;
+    // remove a not-yet-uploaded copy first
+    var key = 'sale|' + d + '|' + c + '|' + sess, before = Q.length;
+    Q = Q.filter(function (x) { return !(x.status !== 'done' && ui.isEntry(x) && ui.overrideKey(ui.qObj(x)) === key); });
+    var synced = D.entries.some(function (r) { return r[0] === d && r[1] === 'Milk Sale' && r[3] === c && r[15] === sess; });
+    if (synced) Q.push({ id: uid(), kind: 'deleteSale', date: d, customer: c, session: sess, by: CFG.name, status: 'pending' });
+    kvSet('queue', Q);
+    show('Delete queued.', 'ok');
+    ui.renderAll(); backend.sync();
   },
   saveBulk: function () {
     if (type !== 'Milk Production' && type !== 'Milk Sale') return;
@@ -980,7 +978,7 @@ var ui = {
     var date = $('date').value;
     if (!date) { show('Pick a date first.', 'err'); return; }
 
-    var L = ui.effLists(), count = 0, hasAny = false;
+    var L = ui.effLists(), count = 0, hasAny = false, missingRate = false;
 
     panel._bulkItems.forEach(function (name, idx) {
       if (type === 'Milk Production') {
@@ -988,7 +986,6 @@ var ui = {
         var m = (mInp && mInp.value) ? mInp.value : '';
         var e = (eInp && eInp.value) ? eInp.value : '';
         if (!m && !e) return;
-        hasAny = true;
         var entryObj = {
           id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
           morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
@@ -1008,36 +1005,43 @@ var ui = {
             if (!confirm(name + ' at ' + date + ' has existing values. Replace?')) return;
             entryObj.force = true;
           }
+          var old = Q[existingIdx];
+          if (entryObj.morning === '' && old.morning !== '') entryObj.morning = old.morning;
+          if (entryObj.evening === '' && old.evening !== '') entryObj.evening = old.evening;
+          if (old.force) entryObj.force = true;
           Q[existingIdx] = entryObj;
         } else {
           Q.push(entryObj);
         }
         count++;
       } else {
-        var lInp = $('b_l_' + idx), rInp = $('b_r_' + idx);
-        var l = (lInp && lInp.value) ? lInp.value : '';
-        if (!l) return;
-        hasAny = true;
+        var sInp = { Morning: $('b_m_' + idx), Evening: $('b_e_' + idx) }, rInp = $('b_r_' + idx);
         var rate = (rInp && rInp.value) ? rInp.value : (L.rates[name] || '');
-        var entryObj = {
-          id: uid(), date: date, type: 'Milk Sale', animal: '', customer: name,
-          morning: '', evening: '', litres: l, rate: rate, amount: '', category: '', notes: '',
-          partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
-        };
-        var synced = D.entries.some(function (r) {
-          return r[0] === date && r[1] === 'Milk Sale' && r[3] === name;
+        ['Morning', 'Evening'].forEach(function (sess) {
+          var l = (sInp[sess] && sInp[sess].value) ? sInp[sess].value : '';
+          if (!l) return;
+          if (!rate) { missingRate = true; return; }
+          hasAny = true;
+          var entryObj = {
+            id: uid(), date: date, type: 'Milk Sale', animal: '', customer: name,
+            morning: '', evening: '', litres: l, rate: rate, amount: '', category: '', notes: '',
+            partner: '', fat: '', session: sess, by: CFG.name, force: false, status: 'pending'
+          };
+          var synced = D.entries.some(function (r) {
+            return r[0] === date && r[1] === 'Milk Sale' && r[3] === name && r[15] === sess;
+          });
+          if (synced) entryObj.force = true;
+          var overrideKey = 'sale|' + date + '|' + name + '|' + sess;
+          var existingIdx = ui.findPendingIdx(overrideKey);
+          if (existingIdx >= 0) Q[existingIdx] = entryObj;
+          else Q.push(entryObj);
+          count++;
         });
-        if (synced) entryObj.force = true;
-        var overrideKey = 'sale|' + date + '|' + name;
-        var existingIdx = ui.findPendingIdx(overrideKey);
-        if (existingIdx >= 0) Q[existingIdx] = entryObj;
-        else Q.push(entryObj);
-        count++;
       }
     });
 
-    if (!hasAny) { show('Enter at least one value.', 'err'); return; }
-    ui.afterSave(count + ' ' + (type === 'Milk Production' ? 'milk' : 'sale') + ' entry' + (count > 1 ? 's' : '') + ' saved.');
+    if (!hasAny) { show(missingRate ? 'Fill the rate for the customers you entered litres for.' : 'Enter at least one value.', 'err'); return; }
+    ui.afterSave(count + ' ' + (type === 'Milk Production' ? 'milk' : 'sale') + ' entr' + (count > 1 ? 'ies' : 'y') + ' saved.' + (missingRate ? ' Some were skipped: no rate.' : ''));
   },
 
   saveSingleEntry: function () {
@@ -1046,7 +1050,7 @@ var ui = {
     var L = ui.effLists();
     var base = {
       date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
-      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+      category: '', notes: '', partner: '', fat: '', session: '', by: CFG.name, force: false, status: 'pending'
     };
     F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
     if (!base.date) { show('Pick a date.', 'err'); return; }
@@ -1135,7 +1139,7 @@ var ui = {
       : 'No entry yet for ' + a.value + ' on ' + dt + '.';
   },
   overrideKey: function (r) {
-    if (r.t === 'Milk Sale') return 'sale|' + r.d + '|' + (r.c || '');
+    if (r.t === 'Milk Sale') return 'sale|' + r.d + '|' + (r.c || '') + '|' + (r.s || '');
     if (r.t === 'Milk Production') return 'prod|' + r.d + '|' + (r.a || '');
     return null;
   },
@@ -1144,7 +1148,7 @@ var ui = {
 
     // Convert to objects, keeping the year if it exists as the 15th element
     var synced = entries.map(function(a) {
-      var obj = { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13] };
+      var obj = { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '' };
       if (a.length > 14) obj.year = a[14];
       return obj;
     });
@@ -1161,14 +1165,25 @@ var ui = {
     var overrideKeys = {};
     pending.forEach(function (p) { var k = ui.overrideKey(p); if (k) overrideKeys[k] = true; });
 
-    var result = synced.filter(function (r) { var k = ui.overrideKey(r); return !k || !overrideKeys[k]; });
+    var dels = {};
+    Q.forEach(function (x) { if (x.status !== 'done' && x.kind === 'deleteSale') dels['sale|' + x.date + '|' + x.customer + '|' + x.session] = 1; });
+    var sprod = {};
+    synced.forEach(function (r) { if (r.t === 'Milk Production') sprod['prod|' + r.d + '|' + (r.a || '')] = r; });
+    pending.forEach(function (p) {
+      if (p.t !== 'Milk Production') return;
+      var o = sprod['prod|' + p.d + '|' + (p.a || '')];
+      if (!o) return;
+      if ((p.m === '' || p.m == null) && o.m !== '' && o.m != null) p.m = o.m;
+      if ((p.e === '' || p.e == null) && o.e !== '' && o.e != null) p.e = o.e;
+    });
+    var result = synced.filter(function (r) { var k = ui.overrideKey(r); return !k || (!overrideKeys[k] && !dels[k]); });
     return result.concat(pending);
   },
   toObj: function (a) {
-    return { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13] };
+    return { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '' };
   },
   qObj: function (x) {
-    return { d: x.date, t: x.type, a: x.animal, c: x.customer, m: x.morning, e: x.evening, l: x.litres, r: x.rate, amt: x.amount, cat: x.category, n: x.notes, p: x.partner, f: x.fat, u: x.by, q: 1 };
+    return { d: x.date, t: x.type, a: x.animal, c: x.customer, m: x.morning, e: x.evening, l: x.litres, r: x.rate, amt: x.amount, cat: x.category, n: x.notes, p: x.partner, f: x.fat, u: x.by, s: x.session || '', q: 1 };
   },
   isEntry: function (x) { return !x.kind || x.kind === 'entry'; },
   bill: function (r) { return Math.round(num(r.l) * num(r.r)); },
@@ -1184,10 +1199,11 @@ var ui = {
   qLine: function (x) {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
+    if (x.kind === 'deleteSale') return 'DELETE sale | ' + x.customer + ' | ' + x.session + ' | ' + fdm(x.date);
     if (x.kind === 'medicine') return 'New medicine | ' + x.name + (x.notes ? ' | ' + x.notes : '');
     var who = x.customer || x.animal || x.category || '',
       qty = x.type === 'Milk Production' ? (num(x.morning) + num(x.evening)).toFixed(2) + ' L'
-        : x.type === 'Milk Sale' ? x.litres + ' L @ ' + x.rate
+        : x.type === 'Milk Sale' ? (x.session ? x.session + ' ' : '') + x.litres + ' L @ ' + x.rate
         : (x.amount ? 'Rs ' + fmt(num(x.amount)) : '');
     return fdm(x.date) + ' | ' + x.type + ' | ' + who + (x.partner ? ' (' + x.partner + ')' : '') + ' | ' + qty + (x.by ? ' | ' + x.by : '');
   },
@@ -1197,32 +1213,17 @@ var ui = {
     kvSet('queue', Q); ui.renderAll(); backend.sync();
   },
   renderRecent: function () {
-    ui._recentEntries = ui.rows().slice(-8).reverse();
-    ui.filterRecent();
-  },
-  filterRecent: function () {
-    var q = $('recentSearch').value.toLowerCase();
-    var r = ui._recentEntries.filter(function(x) {
-        var text = (x.d + ' ' + x.t + ' ' + (x.c || x.a || x.cat || '')).toLowerCase();
-        return text.indexOf(q) > -1;
-    }).map(function (x) {
+    var r = ui.rows().slice(-8).reverse().map(function (x) {
       var qty = x.t === 'Milk Production' ? (num(x.m) + num(x.e)).toFixed(2) + ' L'
-        : x.t === 'Milk Sale' ? x.l + ' L @ ' + x.r
+        : x.t === 'Milk Sale' ? (x.s ? x.s + ' ' : '') + x.l + ' L @ ' + x.r
         : (x.amt ? 'Rs ' + fmt(num(x.amt)) : '');
-      return '<div class="rec swipe-item" id="rec-' + (x.q || '') + '" ondragstart="ui.swipeStart(event)" ondrop="ui.swipeEnd(event, this)" ondragover="event.preventDefault()">'
-        + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '')
-        + '<button class="sm" onclick="ui.deleteRecent(\'' + x.q + '\')">Delete</button>'
-        + '</div>';
+      var del = x.t === 'Milk Sale' && x.s
+        ? ' <button class="sm" data-d="' + esc(x.d) + '" data-c="' + esc(x.c) + '" data-s="' + esc(x.s) + '" onclick="ui.delSale(this.dataset.d,this.dataset.c,this.dataset.s)">Delete</button>' +
+          ' <button class="sm" data-d="' + esc(x.d) + '" data-c="' + esc(x.c) + '" data-s="' + esc(x.s) + '" onclick="ui.moveSale(this.dataset.d,this.dataset.c,this.dataset.s)">Move to ' + (x.s === 'Morning' ? 'Evening' : 'Morning') + '</button>' : '';
+      return '<div class="rec">' + esc(fdm(x.d) + ' | ' + x.t + ' | ' + (x.c || x.a || x.cat || '') + (x.p ? ' (' + x.p + ')' : '') + ' | ' + qty + (x.u ? ' | ' + x.u : '')) + (x.q ? ' &#8987;' : '') + del + '</div>';
     });
-    $('recent').innerHTML = r.join('') || 'No entries found';
+    $('recent').innerHTML = r.join('') || 'No entries yet';
   },
-  deleteRecent: function(id) {
-    if(!confirm("Remove this entry from recent history?")) return;
-    Q = Q.filter(function(x) { return x.id !== id; });
-    kvSet('queue', Q).then(function() { ui.renderAll(); });
-  },
-  swipeStart: function(e) { e.dataTransfer.setData("text/plain", "swipe"); },
-  swipeEnd: function(e, el) { e.preventDefault(); el.style.transform = 'translateX(0)'; },
   tab: function (w) {
     $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
     $('pgRep').style.display = w === 'R' ? 'block' : 'none';
@@ -1235,105 +1236,9 @@ var ui = {
     $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
     $('tabY').className = 'tab' + (w === 'Y' ? ' on' : '');
     if (w === 'Y') ui.loadYears();
-    if (w === 'R') {
-        if (!$('rf').value) ui.handlePreset('month'); else ui.loadReport();
-        ui.initCharts();
-    }
+    if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
     if (w === 'M') { ui.loadMed(); }
-  },
-
-  initCharts: function() {
-      if (!$('repChartHolder')) {
-          var holder = document.createElement('div');
-          holder.id = 'repChartHolder';
-          holder.className = 'chart-container';
-          // Make chart collapsible
-          holder.style.display = 'none';
-          var canvas = document.createElement('canvas');
-          canvas.id = 'repChart';
-          holder.appendChild(canvas);
-
-          var toggleBtn = document.createElement('button');
-          toggleBtn.className = 'refresh';
-          toggleBtn.style.width = '100%';
-          toggleBtn.style.marginTop = '10px';
-          toggleBtn.textContent = 'Show Visual Charts';
-          toggleBtn.onclick = function() {
-              var h = $('repChartHolder');
-              if (h.style.display === 'none') {
-                  h.style.display = 'block';
-                  this.textContent = 'Hide Visual Charts';
-              } else {
-                  h.style.display = 'none';
-                  this.textContent = 'Show Visual Charts';
-              }
-          };
-          $('rep').appendChild(toggleBtn);
-          $('rep').appendChild(holder);
-      }
-      var ctx = $('repChart').getContext('2d');
-      if (window.myChart) window.myChart.destroy();
-
-      var from = $('rf').value || '';
-      var to = $('rt').value || '';
-      var R = ui.report(from, to);
-
-      // Milk Trend Chart
-      var milkLabels = Object.keys(R.byDay).sort();
-      var milkData = milkLabels.map(function(d){ return R.byDay[d].m + R.byDay[d].e; });
-
-      var ctxLines = {
-          labels: milkLabels.map(function(d){ return d.slice(5); }),
-          datasets: [
-              {
-                  label: 'Milk Produced (L)',
-                  data: milkData,
-                  borderColor: 'var(--primary)',
-                  backgroundColor: 'rgba(31, 97, 64, 0.1)',
-                  tension: 0.3,
-                  fill: true,
-                  pointRadius: 3
-              }
-          ]
-      };
-
-      // If expenses exist, add a second dataset
-      var expLabels = Object.keys(R.byDay).sort();
-      var expData = expLabels.map(function(d){
-          var sum = 0;
-          var dayEntries = ui.rows().filter(r => r.d === d);
-          dayEntries.forEach(r => {
-              if ((r.t === 'Expense' || r.t === 'Animal Purchase' || r.t === 'Investment')) sum += num(r.amt);
-          });
-          return sum;
-      });
-
-      ctxLines.datasets.push({
-          label: 'Expenses (Rs)',
-          data: expData,
-          borderColor: '#b33',
-          backgroundColor: 'rgba(179, 51, 51, 0.1)',
-          tension: 0.3,
-          fill: false
-      });
-
-      window.myChart = new Chart(ctx, {
-          type: 'line',
-          data: ctxLines,
-          options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                  title: { display: true, text: 'Farm Performance Overview', color: 'var(--text)', font: { size: 16 } },
-                  legend: { labels: { color: 'var(--text-light)' } }
-              },
-              scales: {
-                  x: { ticks: { color: 'var(--text-light)' } },
-                  y: { ticks: { color: 'var(--text-light)' } }
-              }
-          }
-      });
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1346,24 +1251,7 @@ var ui = {
   },
   monthRange: function (v) { var p = v.split('-'); return [p[0] + '-' + p[1] + '-01', ymd(new Date(+p[0], +p[1], 0))]; },
   setRange: function (a, b) { $('rf').value = a; $('rt').value = b; ui.loadReport(); },
-  handlePresetMed: function(val) {
-      var row = $('customDateRowMed');
-      if (val === 'custom') {
-          if(row) row.style.display = 'grid';
-      } else {
-          if(row) row.style.display = 'none';
-          ui.mpreset(val);
-      }
-  },
-  handlePresetCust: function(val) {
-      var row = $('customDateRowCust');
-      if (val === 'custom') {
-          if(row) row.style.display = 'grid';
-      } else {
-          if(row) row.style.display = 'none';
-          ui.cpreset(val);
-      }
-  },
+  rpreset: function (k) { var r = ui.presetRange(k); ui.setRange(r[0], r[1]); },
   setCRange: function (a, b) { $('cf').value = a; $('ct').value = b; ui.loadCust(); },
   cpreset: function (k) { var r = ui.presetRange(k); ui.setCRange(r[0], r[1]); },
   setMedRange: function (a, b) { $('mf').value = a; $('mt').value = b; ui.loadMed(); },
@@ -1375,7 +1263,7 @@ var ui = {
       var n = v('cname');
       if (!n) { show('Enter the customer name.', 'err'); return; }
       if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), status: 'pending' });
+      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), usual: v('csess'), fm: v('cfm'), fe: v('cfe'), status: 'pending' });
       ui.afterSave('Customer "' + n + '" added.');
     } else if (type === 'Medicine') {
       var mname = v('medicine');
@@ -1392,6 +1280,7 @@ var ui = {
     }
   },
   afterSave: function (msg) {
+    delete DRAFT[type + '|' + $('date').value];
     kvSet('queue', Q);
     show(msg + (navigator.onLine ? '' : ' (Stored on this phone. Uploads when online.)'), 'ok');
     if (type === 'Milk Production' || type === 'Milk Sale') {
@@ -1425,7 +1314,7 @@ var ui = {
     var L = ui.effLists();
     var base = {
       date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
-      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+      category: '', notes: '', partner: '', fat: '', session: '', by: CFG.name, force: false, status: 'pending'
     };
     F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
     if (!base.date) { show('Pick a date.', 'err'); return; }
@@ -1456,6 +1345,11 @@ var ui = {
       if (key) {
         for (var i = 0; i < Q.length; i++) {
           if (Q[i].id !== x.id && Q[i].status !== 'done' && ui.overrideKey(Q[i]) === key) {
+            if (x.type === 'Milk Production') {
+              if (x.morning === '' && Q[i].morning !== '') x.morning = Q[i].morning;
+              if (x.evening === '' && Q[i].evening !== '') x.evening = Q[i].evening;
+              if (Q[i].force) x.force = true;
+            }
             Q[i] = x;
             x = null; break;
           }
@@ -1604,6 +1498,7 @@ var ui = {
     var R = {
       milk: 0, soldL: 0, sales: 0, paid: 0, exp: 0, animalSales: 0, animalBuy: 0, invest: 0,
       byPartner: {}, byUser: {}, byAnimal: {}, byDay: {}, byCust: {}, byCat: {},
+      bySess: { Morning: { l: 0, b: 0 }, Evening: { l: 0, b: 0 }, none: { l: 0, b: 0 } }, soldDay: {},
       entries: [], count: 0, pending: 0, pendList: []
     };
     ui.rows().forEach(function (r) {
@@ -1625,11 +1520,17 @@ var ui = {
       } else if (t === 'Milk Sale') {
         var l = num(r.l), b = ui.bill(r);
         R.soldL += l; R.sales += b;
-        var c = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0 });
-        c.l += l; c.b += b; text = l + ' L @ ' + r.r + ' = Rs ' + b;
+        var sk = r.s === 'Morning' || r.s === 'Evening' ? r.s : 'none';
+        R.bySess[sk].l += l; R.bySess[sk].b += b;
+        var sd = R.soldDay[r.d] || (R.soldDay[r.d] = { m: 0, e: 0, n: 0 });
+        if (sk === 'Morning') sd.m += l; else if (sk === 'Evening') sd.e += l; else sd.n += l;
+        var c = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0, ml: 0, el: 0, nl: 0 });
+        c.l += l; c.b += b;
+        if (sk === 'Morning') c.ml += l; else if (sk === 'Evening') c.el += l; else c.nl += l;
+        text = (r.s ? r.s + ' ' : '') + l + ' L @ ' + r.r + ' = Rs ' + b;
       } else if (t === 'Payment Received') {
         R.paid += amt;
-        var c2 = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0 });
+        var c2 = R.byCust[r.c] || (R.byCust[r.c] = { l: 0, b: 0, p: 0, ml: 0, el: 0, nl: 0 });
         c2.p += amt; text = 'Rs ' + amt;
       } else if (t === 'Expense') {
         R.exp += amt;
@@ -1661,7 +1562,9 @@ var ui = {
     var R = ui.report(a, b);
     var h = '<div class="cards">' +
       ui.card('Milk produced', R.milk.toFixed(1) + ' L') +
-      ui.card('Milk sold', R.soldL.toFixed(1) + ' L') +
+      ui.card('Milk sold (total)', R.soldL.toFixed(1) + ' L') +
+      ui.card('Morning sold', R.bySess.Morning.l.toFixed(1) + ' L') +
+      ui.card('Evening sold', R.bySess.Evening.l.toFixed(1) + ' L') +
       ui.card('Milk sales', 'Rs ' + fmt(R.sales)) +
       ui.card('Payments received', 'Rs ' + fmt(R.paid)) +
       ui.card('Expenses', 'Rs ' + fmt(R.exp), 'neg') +
@@ -1732,10 +1635,25 @@ var ui = {
         return [k.slice(8) + '-' + k.slice(5, 7), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)];
       }));
 
-    h += '<h4>Customers in this period</h4>' + ui.tbl(['Customer', 'Litres', 'Billed', 'Paid'],
+    var bs = R.bySess, srows = [
+      ['Morning', bs.Morning.l.toFixed(2), fmt(bs.Morning.b)],
+      ['Evening', bs.Evening.l.toFixed(2), fmt(bs.Evening.b)]
+    ];
+    if (bs.none.l || bs.none.b) srows.push(['Session not set (older)', bs.none.l.toFixed(2), fmt(bs.none.b)]);
+    srows.push(['<b>Total sold</b>', '<b>' + R.soldL.toFixed(2) + '</b>', '<b>' + fmt(R.sales) + '</b>']);
+    h += '<h4>Milk sold: Morning vs Evening</h4>' + ui.tbl(['Session', 'Litres', 'Sales (Rs)'], srows);
+
+    var sdk = Object.keys(R.soldDay).sort().reverse();
+    h += '<h4>Milk sold by day</h4>' + ui.tbl(['Date', 'Morning', 'Evening', 'Not set', 'Total'],
+      sdk.map(function (k) {
+        var v = R.soldDay[k];
+        return [k.slice(8) + '-' + k.slice(5, 7), v.m.toFixed(2), v.e.toFixed(2), v.n ? v.n.toFixed(2) : '', (v.m + v.e + v.n).toFixed(2)];
+      }));
+
+    h += '<h4>Customers in this period</h4>' + ui.tbl(['Customer', 'Morning L', 'Evening L', 'Total L', 'Billed', 'Paid'],
       ui.sortObj(R.byCust).map(function (k) {
         var c = R.byCust[k];
-        return [esc(k || '-'), c.l.toFixed(1), fmt(c.b), fmt(c.p)];
+        return [esc(k || '-'), c.ml.toFixed(1), c.el.toFixed(1), c.l.toFixed(1), fmt(c.b), fmt(c.p)];
       }));
 
     h += '<h4>Expenses by category</h4>' + ui.tbl(['Category', 'Rs'],
@@ -1786,24 +1704,25 @@ var ui = {
     var S = {
       name: name, from: from, to: to,
       phone: cu[1] || '', address: cu[2] || '',
-      opening: num(cu[3]), prev: 0, litres: 0, billed: 0, received: 0, rows: []
+      opening: num(cu[3]), prev: 0, litres: 0, ml: 0, el: 0, billed: 0, received: 0, rows: []
     };
     var prev = S.opening, tmp = [];
     ui.rows().forEach(function (r, i) {
       if (r.c !== name) return;
-      var b = 0, p = 0, l = 0, desc = '';
-      if (r.t === 'Milk Sale') { l = num(r.l); b = ui.bill(r); desc = l + ' L @ ' + r.r; }
+      var b = 0, p = 0, l = 0, desc = '', sess = '';
+      if (r.t === 'Milk Sale') { l = num(r.l); b = ui.bill(r); sess = r.s || ''; desc = (sess ? sess + ': ' : '') + l + ' L @ ' + r.r; }
       else if (r.t === 'Payment Received') { p = num(r.amt); desc = 'Payment' + (r.n ? ' - ' + r.n : ''); }
       else return;
       if (r.d > to) return;
       if (r.d < from) { prev += b - p; return; }
-      tmp.push({ k: r.d, i: i, d: fdm(r.d) + '-' + r.d.slice(2, 4), desc: desc, b: b, p: p, l: l });
+      tmp.push({ k: r.d, i: i, d: fdm(r.d) + '-' + r.d.slice(2, 4), desc: desc, b: b, p: p, l: l, s: sess });
     });
     tmp.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i; });
     var bal = prev;
     tmp.forEach(function (x) {
       bal += x.b - x.p;
       S.litres += x.l; S.billed += x.b; S.received += x.p;
+      if (x.s === 'Morning') S.ml += x.l; else if (x.s === 'Evening') S.el += x.l;
       S.rows.push({ d: x.d, desc: x.desc, bill: x.b, pay: x.p, bal: bal });
     });
     S.prev = prev; S.due = prev + S.billed - S.received;
@@ -1811,7 +1730,7 @@ var ui = {
   },
   summary: function (from, to) {
     var M = {};
-    ui.custs().forEach(function (c) { M[c[0]] = { n: c[0], l: 0, b: 0, p: 0, bal: num(c[3]) }; });
+    ui.custs().forEach(function (c) { M[c[0]] = { n: c[0], l: 0, ml: 0, el: 0, b: 0, p: 0, bal: num(c[3]) }; });
     ui.rows().forEach(function (r) {
       var c = M[r.c];
       if (!c) return;
@@ -1821,7 +1740,10 @@ var ui = {
       else return;
       if (r.d > to) return;
       c.bal += b - p;
-      if (r.d >= from) { c.l += l; c.b += b; c.p += p; }
+      if (r.d >= from) {
+        c.l += l; c.b += b; c.p += p;
+        if (r.t === 'Milk Sale') { if (r.s === 'Morning') c.ml += l; else if (r.s === 'Evening') c.el += l; }
+      }
     });
     return Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return b.bal - a.bal; });
   },
@@ -1830,13 +1752,13 @@ var ui = {
     if (!a || !b) return;
     ST = null;
     if (!n) {
-      var tl = 0, tb = 0, tp = 0, tbal = 0;
+      var tl = 0, tml = 0, tel = 0, tb = 0, tp = 0, tbal = 0;
       var tr = ui.summary(a, b).map(function (c) {
-        tl += c.l; tb += c.b; tp += c.p; tbal += c.bal;
-        return [esc(c.n), c.l.toFixed(1), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
+        tl += c.l; tml += c.ml; tel += c.el; tb += c.b; tp += c.p; tbal += c.bal;
+        return [esc(c.n), c.ml.toFixed(1), c.el.toFixed(1), c.l.toFixed(1), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
       });
-      if (tr.length) tr.push(['<b>Total</b>', '<b>' + tl.toFixed(1) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
-      $('crep').innerHTML = '<div class="who"><b>All customers</b><br>' + fd(a) + ' to ' + fd(b) + '<br><small>Balance = what the customer owes at the end of this period.</small></div><h4>Summary</h4>' + ui.tbl(['Customer', 'Litres', 'Billed', 'Paid', 'Balance'], tr);
+      if (tr.length) tr.push(['<b>Total</b>', '<b>' + tml.toFixed(1) + '</b>', '<b>' + tel.toFixed(1) + '</b>', '<b>' + tl.toFixed(1) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
+      $('crep').innerHTML = '<div class="who"><b>All customers</b><br>' + fd(a) + ' to ' + fd(b) + '<br><small>Balance = what the customer owes at the end of this period.</small></div><h4>Summary</h4>' + ui.tbl(['Customer', 'Morning L', 'Evening L', 'Total L', 'Billed', 'Paid', 'Balance'], tr);
     } else {
       var S = ST = ui.statement(n, a, b);
       var h = '<div class="who"><b>' + esc(S.name) + '</b><br>' +
@@ -1845,7 +1767,9 @@ var ui = {
         'Statement: ' + fd(S.from) + ' to ' + fd(S.to) + '</div>' +
         '<div class="cards">' +
         ui.card('Previous balance', 'Rs ' + fmt(S.prev)) +
-        ui.card('Milk bought', S.litres.toFixed(1) + ' L') +
+        ui.card('Milk bought (total)', S.litres.toFixed(1) + ' L') +
+        ui.card('Morning milk', S.ml.toFixed(1) + ' L') +
+        ui.card('Evening milk', S.el.toFixed(1) + ' L') +
         ui.card('Billed in period', 'Rs ' + fmt(S.billed)) +
         ui.card('Received in period', 'Rs ' + fmt(S.received)) +
         ui.card('Balance due', 'Rs ' + fmt(S.due), S.due > 0 ? 'neg' : 'pos') +
@@ -1883,17 +1807,6 @@ var ui = {
         return m[0].toLowerCase().indexOf(q) > -1 || m[1].toLowerCase().indexOf(q) > -1;
     });
     ui.renderMedList(filtered);
-  },
-  toggleSel: function(id) {
-    var el = $(id);
-    var icon = $(id + '_icon');
-    if (el.style.display === 'none') {
-        el.style.display = 'block';
-        icon.textContent = '▲';
-    } else {
-        el.style.display = 'none';
-        icon.textContent = '▼';
-    }
   },
   loadYears: function() {
     kvGet('deps').then(function(deps) {
@@ -1934,18 +1847,6 @@ var ui = {
           ui.loadYears();
       });
   },
-  exportLocalBackup: function() {
-    Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue'), kvGet('deps')]).then(function(res) {
-      var backup = { cfg: res[0], data: res[1], queue: res[2], deps: res[3], exportedAt: new Date().toISOString() };
-      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'dairy-farm-backup-' + ymd(new Date()) + '.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-  },
   switchDep: function(idx) {
       kvGet('deps').then(function(deps) {
           var d = deps[idx];
@@ -1969,7 +1870,7 @@ var ui = {
     if (!S) return;
     var t = '*Statement - ' + S.name + '*\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
       '\nPrevious balance: Rs ' + fmt(S.prev) +
-      '\nMilk: ' + S.litres.toFixed(1) + ' L = Rs ' + fmt(S.billed) +
+      '\nMilk: ' + S.litres.toFixed(1) + ' L (Morning ' + S.ml.toFixed(1) + ' L, Evening ' + S.el.toFixed(1) + ' L) = Rs ' + fmt(S.billed) +
       '\nPayments received: Rs ' + fmt(S.received) +
       '\n*Balance due: Rs ' + fmt(S.due) + '*\n\nThank you.';
     var ph = String(S.phone || '').replace(/\D/g, '');
@@ -1977,41 +1878,26 @@ var ui = {
     else if (ph.length === 10 && ph.charAt(0) === '3') ph = '92' + ph;
     window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
   },
+  printHtml: function (title, html) {
+    var w = window.open('', '_blank');
+    if (!w) { show('Allow pop-ups, then try again.', 'err'); return; }
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
+      'body{font-family:Arial,sans-serif;font-size:12px;margin:18px;color:#111}h2{margin:0 0 4px}h4{margin:16px 0 6px;color:#1f6140}' +
+      'table{border-collapse:collapse;width:100%;margin-bottom:8px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left}th{background:#e8f1ec}' +
+      '.cards{display:flex;flex-wrap:wrap;gap:6px}.card{border:1px solid #bbb;padding:6px 10px;border-radius:6px;min-width:120px}.card small{display:block;color:#555}' +
+      'button,.wa,.save,.sm,.refresh{display:none}@page{size:A4;margin:12mm}</style></head><body>' +
+      '<h2>' + esc(title) + '</h2><div>Printed ' + new Date().toLocaleString() + (CFG && CFG.name ? ' by ' + esc(CFG.name) : '') + '</div>' + html + '</body></html>');
+    w.document.close(); w.focus();
+    setTimeout(function () { w.print(); }, 400);
+  },
   exportPDF: function () {
-    if (!CFG) { show('Not connected.', 'err'); return; }
-    var from = $('rf').value || '', to = $('rt').value || '';
-    backend.raw(CFG.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: CFG.key, action: 'exportpdf', from: from, to: to })
-    }).then(function (txt) {
-      try {
-        var d = JSON.parse(txt);
-        if (d.ok && d.url) { window.open(d.url, '_blank'); }
-        else { show('Export failed: ' + ((d && d.error) || 'unknown'), 'err'); }
-      } catch (e) {
-        show('Export failed: invalid response', 'err');
-      }
-    }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
+    if (!$('rep').innerHTML) { show('Open a report first.', 'err'); return; }
+    ui.printHtml('Dairy Farm Report: ' + fd($('rf').value) + ' to ' + fd($('rt').value), $('rep').innerHTML);
   },
   exportCustomerPDF: function () {
-    if (!CFG) { show('Not connected.', 'err'); return; }
     var n = $('csel').value;
     if (!n) { show('Select a customer first.', 'err'); return; }
-    var from = $('cf').value || '', to = $('ct').value || '';
-    backend.raw(CFG.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: CFG.key, action: 'exportcustpdf', customer: n, from: from, to: to })
-    }).then(function (txt) {
-      try {
-        var d = JSON.parse(txt);
-        if (d.ok && d.url) { window.open(d.url, '_blank'); }
-        else { show('Export failed: ' + ((d && d.error) || 'unknown'), 'err'); }
-      } catch (e) {
-        show('Export failed: invalid response', 'err');
-      }
-    }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
+    ui.printHtml('Statement: ' + n + ' (' + fd($('cf').value) + ' to ' + fd($('ct').value) + ')', $('crep').innerHTML);
   },
   saveCfg: function () {
     var url = $('s_url').value.trim();
@@ -2087,14 +1973,11 @@ var backend = {
     if (busy || !CFG || !D) return;
     busy = true;
     ui.setStat();
-    var loader = document.getElementById('sync-loader');
-
     (async function () {
-      loader.style.width = '30%';
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : 'save';
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : 'save';
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
@@ -2109,7 +1992,6 @@ var backend = {
           throw e;
         }
       }
-      loader.style.width = '60%';
       Q = Q.filter(function (x) { return x.status !== 'done'; });
       await kvSet('queue', Q);
       var d = await backend.api(CFG.url, {
@@ -2121,14 +2003,11 @@ var backend = {
       await ui.applySync(d);
       online = true;
       lastErr = '';
-      loader.style.width = '100%';
     })().catch(function (e) {
       online = false;
       lastErr = e.message || String(e);
     }).then(function () {
       busy = false;
-      var loader = document.getElementById('sync-loader');
-      if (loader) document.body.removeChild(loader);
       ui.setStat();
       ui.renderAll();
     });
@@ -2186,18 +2065,28 @@ $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
 $('medSave').onclick = ui.saveMedicineDirect;
 $('y_add').onclick = ui.addDep;
-$('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
+$('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); ui.renderDayCheck(); };
 
 Array.prototype.forEach.call(document.querySelectorAll('.rchip'), function (c) {
   c.onclick = function () { ui.rpreset(c.getAttribute('data-p')); };
 });
-// No longer using mpick/cm/mm directly
-$('datePreset').onchange = function() { ui.handlePreset(this.value); };
+$('mpick').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setRange(r[0], r[1]);
+};
 $('rf').onchange = $('rt').onchange = function () {
   if ($('rf').value && $('rt').value) ui.loadReport();
 };
 
-$('datePresetCust').onchange = function() { ui.handlePresetCust(this.value); };
+Array.prototype.forEach.call(document.querySelectorAll('.cchip'), function (c) {
+  c.onclick = function () { ui.cpreset(c.getAttribute('data-p')); };
+});
+$('cm').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setCRange(r[0], r[1]);
+};
 $('cf').onchange = $('ct').onchange = function () {
   if ($('cf').value && $('ct').value) ui.loadCust();
 };
@@ -2205,10 +2094,10 @@ $('csel').onchange = function () {
   if ($('cf').value && $('ct').value) ui.loadCust();
 };
 
-$('datePresetMed').onchange = function() { ui.handlePresetMed(this.value); };
-$('mf').onchange = $('mt').onchange = function () {
-  if ($('mf').value && $('mt').value) ui.loadMed();
-};
+Array.prototype.forEach.call(document.querySelectorAll('.mchip'), function (c) {
+  c.onclick = function () { ui.mpreset(c.getAttribute('data-p')); };
+});
+
 </script>
 </body>
 </html>
