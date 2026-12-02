@@ -41,6 +41,7 @@
   .rec { font-size: 13px; padding: 7px 0; border-bottom: 1px solid #dde; }
   .qi { font-size: 13px; padding: 8px; margin-top: 6px; border-radius: 8px; background: #fff1c9; }
   .qi.conflict, .qi.error { background: #fadada; }
+  input[type=checkbox] { width: auto !important; margin: 0 6px 0 0; flex: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .chip { padding: 8px 12px; border-radius: 18px; border: 1px solid #b9c9bf; background: #fff; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .chip.active { background: #1f6140; color: #fff; border-color: #1f6140; }
@@ -768,6 +769,7 @@ var ui = {
     var panel = $('bulkPanel');
     var tableDiv = $('bulkTable');
     var saveBtn = $('bulkSave');
+    if (type !== 'Milk Sale') { $('sessionBar').innerHTML = ''; $('manageBox').innerHTML = ''; $('dayCheck').innerHTML = ''; }
 
     if (type !== 'Milk Production' && type !== 'Milk Sale') { panel.style.display = 'none'; return; }
     var date = $('date').value;
