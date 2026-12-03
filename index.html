@@ -1207,6 +1207,7 @@ var ui = {
         var m = (mInp && mInp.value) ? mInp.value : '';
         var e = (eInp && eInp.value) ? eInp.value : '';
         if (!m && !e) return;
+        hasAny = true;
         var entryObj = {
           id: uid(), date: date, type: 'Milk Production', animal: name, customer: '',
           morning: m, evening: e, litres: '', rate: '', amount: '', category: '', notes: '',
