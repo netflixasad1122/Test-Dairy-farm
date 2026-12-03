@@ -163,6 +163,64 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
 @media (max-width:360px){ .pad { grid-template-columns:repeat(3,66px); gap:10px; } .pad button { height:66px; } }
 @media (min-width:760px){ main { max-width:760px; } }
 @media print { #nav, header { display:none !important; } }
+
+/* ===== Entry screens (Production / Sale) ===== */
+.datebar { display:flex; gap:8px; align-items:center; }
+.datebar button { width:46px; height:48px; border-radius:12px; border:1.5px solid #c9d8cf; background:#fff; font-size:22px; color:var(--g2); padding:0; box-shadow:var(--shadow); }
+.datebar button:disabled { opacity:.35; }
+.datebar input { flex:1; text-align:center; font-weight:700; height:48px; padding:0 8px; }
+.datebar .td { width:auto; padding:0 14px; font-size:13px; font-weight:700; }
+#dLabel { font-size:12.5px; color:var(--mut); margin:6px 2px 10px; font-weight:600; }
+.types { display:flex !important; overflow-x:auto; gap:8px; padding:4px 2px 10px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.types::-webkit-scrollbar { display:none; }
+.t { flex:none; white-space:nowrap; padding:11px 16px; scroll-snap-align:center; }
+.t i { font-style:normal; margin-right:6px; }
+#customerSelectionPanel, #animalSelectionPanel { display:none !important; }
+#bulkPanel { background:none; border:0; box-shadow:none; padding:0; }
+#bulkTitle { margin:4px 2px 8px; font-size:18px; text-transform:none; letter-spacing:0; color:var(--ink); font-weight:800; }
+.seg { display:flex; background:#e3ede7; border-radius:14px; padding:4px; gap:4px; }
+.seg button { flex:1; border:0; background:none; padding:11px 4px; border-radius:11px; font-weight:700; font-size:14px; color:var(--mut); }
+.seg button.on { background:#fff; color:var(--g2); box-shadow:0 1px 4px rgba(20,60,40,.18); }
+.seg2 { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 2px 2px; flex-wrap:wrap; }
+.seg2 label.sw { display:flex; align-items:center; gap:8px; margin:0; font-size:13px; font-weight:600; color:var(--ink); }
+.seg2 small { color:var(--mut); font-weight:500; }
+.mchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.mc { border:1px solid #e3cf8f; background:#fff; border-radius:16px; padding:6px 11px; font-size:12.5px; font-weight:600; color:#7a5d0f; }
+.btool { display:flex; gap:8px; margin-top:12px; align-items:center; }
+.btool input { flex:1; padding:10px 12px; font-size:15px; }
+.btool button { white-space:nowrap; margin:0; padding:10px 12px; }
+.blist { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.bhead { display:grid; grid-template-columns:1fr 96px 96px; gap:8px; padding:0 12px; font-size:11px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; margin-top:12px; }
+.bhead span:not(:first-child) { text-align:right; padding-right:6px; }
+.brow { background:var(--card); border:1px solid var(--line); border-left:4px solid #d3e0d8; border-radius:14px; padding:10px 12px; box-shadow:var(--shadow); }
+.brow.has { border-left-color:var(--g3); }
+.brow.st-fixed { border-left-color:#7bc47f; }
+.brow.st-due { border-left-color:#e0a526; }
+.brow.prod { display:grid; grid-template-columns:1fr 96px 96px; gap:8px; align-items:center; padding:8px 12px; }
+.brow.prod .bn b { font-size:15px; display:block; }
+.brow.prod .bn small { color:var(--mut); font-size:11.5px; }
+.bh { display:flex; align-items:center; gap:8px; }
+.bh b { font-size:15.5px; }
+.tagx { font-style:normal; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:9px; background:#e6f2ec; color:var(--g2); }
+.tagx.due { background:#fff2cf; color:#8a6d1b; }
+.tagx.fix { background:#dff3df; color:#256b2a; }
+.bamt { margin-left:auto; font-weight:800; font-variant-numeric:tabular-nums; color:var(--g2); font-size:15px; }
+.bf { display:flex; gap:8px; margin-top:8px; }
+.bi { flex:1; margin:0; display:block; }
+.bi span { display:block; font-size:10.5px; font-weight:700; color:var(--mut); margin-bottom:3px; text-transform:uppercase; letter-spacing:.05em; }
+.bi input, .brow.prod input { width:100%; text-align:right; font-size:18px; font-weight:700; padding:10px; border-radius:12px; border:1.5px solid #c9d8cf; background:#fff; }
+.brow.prod input { padding:9px 10px; }
+.bi input::placeholder, .brow.prod input::placeholder { color:#b5c4bb; font-weight:500; }
+.bi.rate { flex:0 0 28%; }
+.bi.rate input { color:var(--mut); font-weight:600; font-size:16px; }
+#bulkBar { position:sticky; bottom:calc(66px + env(safe-area-inset-bottom)); z-index:15; background:rgba(255,255,255,.97); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 24px rgba(20,60,40,.2); padding:10px 12px; margin-top:12px; display:flex; align-items:center; gap:10px; }
+#bulkSum { flex:1; font-size:12.5px; color:var(--mut); line-height:1.35; min-width:0; }
+#bulkSum b { color:var(--ink); font-size:15px; }
+#bulkBar button.save { margin:0; width:auto; padding:13px 20px; font-size:16px; white-space:nowrap; }
+.bulk-hint.lg { display:flex; gap:14px; flex-wrap:wrap; margin:10px 2px 0; }
+.bulk-hint.lg span { display:flex; align-items:center; gap:5px; }
+.bulk-hint.lg i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+.empty { text-align:center; padding:26px 14px; color:var(--mut); font-size:14px; background:#fff; border:1px dashed #c9d8cf; border-radius:16px; margin-top:12px; }
 </style>
 </head>
 <body>
@@ -200,9 +258,8 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
 
 <div id="app" style="display:none">
 <main id="pgEnter">
-  <label>Date</label>
-  <input type="date" id="date">
-  <label>What do you want to enter?</label>
+  <div class="datebar"><button id="dPrev" aria-label="Previous day">&#8249;</button><input type="date" id="date"><button id="dNext" aria-label="Next day">&#8250;</button><button class="td" id="dToday">Today</button></div>
+  <div id="dLabel"></div>
   <div class="types" id="types"></div>
   <div id="fields"></div>
   <div class="bill" id="bill"></div>
@@ -230,7 +287,7 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
     <div id="dayCheck"></div>
     <div id="bulkTable"></div>
     <div class="bulk-hint" id="bulkHint">Leave blank for animals/customers with no activity today. Green boxes are fixed daily quantities - just press Save.</div>
-    <button class="save" id="bulkSave">Save All Entries</button>
+    <div id="bulkBar"><div id="bulkSum"></div><button class="save" id="bulkSave">Save</button></div>
   </div>
 
   <div id="queue"></div>
@@ -2631,6 +2688,232 @@ $('tabH').onclick = function () { ui.tab('H'); };
 $('tabX').onclick = function () { ui.tab('X'); };
 var _openApp = ui.openApp;
 ui.openApp = function () { _openApp.apply(ui, arguments); pro.applyBrand(); ui.tab('H'); };
+
+/* ==================== ENTRY SCREENS (Production / Sale) ==================== */
+ui.renderTypes = function () {
+  var ic = { 'Milk Production': '🐄', 'Milk Sale': '🥛', 'Payment Received': '💵', 'Expense': '🧾', 'Animal Purchase': '🛒', 'Animal Sale': '🏷️', 'Investment': '📈', 'New Customer': '👤', 'New Animal': '🐮' };
+  $('types').innerHTML = '';
+  Object.keys(F).forEach(function (k) {
+    var b = document.createElement('div');
+    b.className = 't' + (k === type ? ' on' : '');
+    b.innerHTML = '<i>' + (ic[k] || '•') + '</i>' + esc(k);
+    b.onclick = function () {
+      type = k; selectedCustomers.clear(); $('msg').style.display = 'none';
+      ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); ui.renderManage();
+    };
+    $('types').appendChild(b);
+  });
+  var on = $('types').querySelector('.on');
+  if (on && on.scrollIntoView) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+};
+
+ui.updateDateBar = function () {
+  var v = $('date').value, lab = $('dLabel'); if (!v || !lab) return;
+  var t = ymd(new Date()), d = new Date(v + 'T00:00:00'), y = new Date(); y.setDate(y.getDate() - 1);
+  var nice = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  lab.textContent = (v === t ? 'Today · ' : v === ymd(y) ? 'Yesterday · ' : '') + nice;
+  $('dNext').disabled = v >= t;
+};
+ui.shiftDate = function (n) {
+  var v = $('date').value || ymd(new Date()), d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + n);
+  if (ymd(d) > ymd(new Date())) return;
+  $('date').value = ymd(d); $('date').onchange();
+};
+$('dPrev').onclick = function () { ui.shiftDate(-1); };
+$('dNext').onclick = function () { ui.shiftDate(1); };
+$('dToday').onclick = function () { $('date').value = ymd(new Date()); $('date').onchange(); };
+$('date').addEventListener('change', ui.updateDateBar);
+
+ui.renderSessionBar = function (shown, total, unassigned) {
+  var bar = $('sessionBar'); if (!bar) return;
+  if (type !== 'Milk Sale') { bar.innerHTML = ''; return; }
+  var ico = { Morning: '🌞 ', Evening: '🌙 ', Both: '' };
+  var h = '<div class="seg">' + ['Morning', 'Evening', 'Both'].map(function (k) {
+    return '<button class="' + (saleSession === k ? 'on' : '') + '" onclick="ui.setSession(\'' + k + '\')">' + ico[k] + k + '</button>';
+  }).join('') + '</div>' +
+    '<div class="seg2"><label class="sw"><input type="checkbox" ' + (showAllCust ? 'checked' : '') + ' onchange="ui.toggleAllCust(this.checked)"> Show all customers <small>(' + shown + ' of ' + total + ')</small></label>' +
+    '<button class="sm" style="margin:0" onclick="ui.toggleManage()">' + (ui._manage ? 'Close lists' : 'Manage lists') + '</button></div>' +
+    (unassigned ? '<div style="font-size:12px;color:#a55;margin:2px 2px 0">' + unassigned + ' customer' + (unassigned > 1 ? 's are' : ' is') + ' not on any list</div>' : '');
+  bar.innerHTML = h;
+};
+
+ui.renderDayCheck = function () {
+  var box = $('dayCheck'); if (!box) return;
+  if (type !== 'Milk Sale' || !$('date').value) { box.innerHTML = ''; return; }
+  var date = $('date').value, U = ui.usual(date), have = {}, miss = [];
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.d === date && r.s) (have[r.c] || (have[r.c] = {}))[r.s] = 1; });
+  Object.keys(U).sort(natSort).forEach(function (c) {
+    ['Morning', 'Evening'].forEach(function (s) { if (U[c][s] && !(have[c] && have[c][s])) miss.push([c, s]); });
+  });
+  box.innerHTML = miss.length
+    ? '<div class="att" style="display:block;cursor:default;margin-top:12px"><b>Not entered yet for ' + fd(date) + ' (' + miss.length + ')</b><div class="mchips">' +
+      miss.map(function (m) { return '<button class="mc" data-c="' + esc(m[0]) + '" data-s="' + m[1] + '" onclick="ui.jumpEl(this)">' + (m[1] === 'Morning' ? '🌞 ' : '🌙 ') + esc(m[0]) + '</button>'; }).join('') + '</div></div>'
+    : '<div class="att good" style="margin-top:12px">✅<b>All usual sales are entered for ' + fd(date) + '</b></div>';
+};
+ui.jumpEl = function (el) {
+  var c = el.getAttribute('data-c'), s = el.getAttribute('data-s'), panel = $('bulkPanel');
+  if (saleSession !== s && saleSession !== 'Both') { saleSession = s; ui.renderBulkPanel(); }
+  var i = (panel._bulkItems || []).indexOf(c);
+  if (i < 0) { showAllCust = true; ui.renderBulkPanel(); i = (panel._bulkItems || []).indexOf(c); }
+  var inp = $('b_' + (s === 'Morning' ? 'm' : 'e') + '_' + i);
+  if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); }
+};
+
+ui.renderBulkPanel = function () {
+  var panel = $('bulkPanel'), tableDiv = $('bulkTable'), saveBtn = $('bulkSave');
+  if (type !== 'Milk Sale') { $('sessionBar').innerHTML = ''; $('manageBox').innerHTML = ''; $('dayCheck').innerHTML = ''; }
+  if (type !== 'Milk Production' && type !== 'Milk Sale') { panel.style.display = 'none'; return; }
+  var date = $('date').value;
+  if (!date) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  ui.updateDateBar();
+  var isSale = type === 'Milk Sale';
+  $('bulkTitle').textContent = isSale ? 'Milk sales' : 'Milk production';
+  var L = ui.effLists(), rows = ui.rows();
+  var yd = new Date(date + 'T00:00:00'); yd.setDate(yd.getDate() - 1); yd = ymd(yd);
+
+  var existing = {}, yest = {};
+  rows.forEach(function (r) {
+    if (r.d === date) {
+      if (!isSale && r.t === 'Milk Production') {
+        if (!existing[r.a]) existing[r.a] = { m: r.m || '', e: r.e || '' };
+        else { if (r.m !== '' && r.m != null) existing[r.a].m = r.m; if (r.e !== '' && r.e != null) existing[r.a].e = r.e; }
+      }
+      if (isSale && r.t === 'Milk Sale') {
+        if (!existing[r.c]) existing[r.c] = { m: '', e: '', r: '' };
+        if (r.s === 'Morning' && r.l !== '' && r.l != null) existing[r.c].m = r.l;
+        if (r.s === 'Evening' && r.l !== '' && r.l != null) existing[r.c].e = r.l;
+        if (r.r !== '' && r.r != null) existing[r.c].r = r.r;
+      }
+    } else if (r.d === yd) {
+      if (!isSale && r.t === 'Milk Production') yest[r.a] = { m: r.m, e: r.e };
+      if (isSale && r.t === 'Milk Sale') {
+        var y = yest[r.c] || (yest[r.c] = { m: '', e: '' });
+        if (r.s === 'Morning') y.m = r.l; if (r.s === 'Evening') y.e = r.l;
+      }
+    }
+  });
+
+  ui.stashDraft();
+  var draft = DRAFT[type + '|' + date] || {};
+  var usualMap = isSale ? ui.usual(date) : {}, fixedMap = isSale ? ui.fixed() : {};
+  var items;
+  if (!isSale) items = L.animals;
+  else if (showAllCust) items = L.customers;
+  else items = L.customers.filter(function (c) {
+    var u = usualMap[c], ex = existing[c];
+    var listed = u && (saleSession === 'Both' ? (u.Morning || u.Evening) : !!u[saleSession]);
+    var has = ex && (saleSession === 'Both' ? (ex.m !== '' || ex.e !== '') : (saleSession === 'Morning' ? ex.m !== '' : ex.e !== ''));
+    return listed || has;
+  });
+  if (isSale) {
+    var unassigned = L.customers.filter(function (c) { var u = usualMap[c]; return !u || (!u.explicit && !u.Morning && !u.Evening); }).length;
+    ui.renderSessionBar(items.length, L.customers.length, unassigned);
+  }
+  $('bulkHint').className = 'bulk-hint lg';
+  $('bulkHint').innerHTML = isSale
+    ? '<span><i style="background:#2f8f5f"></i>Saved</span><span><i style="background:#7bc47f"></i>Fixed litres</span><span><i style="background:#e0a526"></i>Usual, not entered</span>'
+    : '<span><i style="background:#2f8f5f"></i>Has litres</span><span>Grey numbers show yesterday</span>';
+
+  if (!items.length) {
+    tableDiv.innerHTML = '<div class="empty">' + (isSale ? 'No customers on the ' + (saleSession === 'Both' ? '' : saleSession.toLowerCase() + ' ') + 'list.<br>Tick "Show all customers" or use "Manage lists".' : 'No animals yet. Add one from New Animal.') + '</div>';
+    $('bulkBar').style.display = 'none'; panel._bulkItems = []; panel._bulkType = type; panel._bulkDate = date;
+    ui.renderDayCheck(); return;
+  }
+  $('bulkBar').style.display = 'flex';
+
+  var showM = !isSale || saleSession !== 'Evening', showE = !isSale || saleSession !== 'Morning';
+  var h = '<div class="btool"><input type="search" id="bq" placeholder="Search ' + (isSale ? 'customers' : 'animals') + '…" value="' + esc(ui._q || '') + '" oninput="ui.bq(this.value)">' +
+    '<button class="sm" onclick="ui.copyYest()">Copy yesterday</button><button class="sm" onclick="ui.clearBulk()">Clear</button></div>';
+  if (!isSale) h += '<div class="bhead"><span>Animal</span><span>Morning (L)</span><span>Evening (L)</span></div>';
+  h += '<div class="blist" id="blist">';
+  items.forEach(function (name, idx) {
+    var ex = existing[name] || {}, dr = draft[name] || {}, fx = isSale ? (fixedMap[name] || {}) : {}, y = yest[name] || {};
+    var mVal = dr.m !== undefined ? dr.m : (ex.m !== undefined && ex.m !== '' ? ex.m : (fx.m || ''));
+    var eVal = dr.e !== undefined ? dr.e : (ex.e !== undefined && ex.e !== '' ? ex.e : (fx.e || ''));
+    var mFix = fx.m && String(mVal) === String(fx.m), eFix = fx.e && String(eVal) === String(fx.e);
+    var nm = esc(name).toLowerCase();
+    if (!isSale) {
+      var kind = L.animalKinds[name] || '';
+      h += '<div class="brow prod' + ((mVal !== '' || eVal !== '') ? ' has' : '') + '" data-n="' + nm + '"><div class="bn"><b>' + esc(name) + '</b>' + (kind ? '<small>' + esc(kind) + '</small>' : '') + '</div>' +
+        '<input type="number" inputmode="decimal" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="' + esc(y.m !== undefined && y.m !== '' ? y.m : '0') + '">' +
+        '<input type="number" inputmode="decimal" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="' + esc(y.e !== undefined && y.e !== '' ? y.e : '0') + '"></div>';
+    } else {
+      var us = usualMap[name] || {}, rateVal = dr.r !== undefined ? dr.r : (ex.r || L.rates[name] || '');
+      var savedSess = saleSession === 'Both' ? (ex.m !== '' && ex.m !== undefined) || (ex.e !== '' && ex.e !== undefined) : (saleSession === 'Morning' ? (ex.m !== '' && ex.m !== undefined) : (ex.e !== '' && ex.e !== undefined));
+      var due = !savedSess && ((showM && us.Morning && mVal === '') || (showE && us.Evening && eVal === ''));
+      var cls = savedSess ? ' has' : (mFix || eFix) ? ' st-fixed' : due ? ' st-due' : '';
+      h += '<div class="brow' + cls + '" data-n="' + nm + '"><div class="bh"><b>' + esc(name) + '</b>' +
+        (savedSess ? '<i class="tagx">Saved</i>' : (mFix || eFix) ? '<i class="tagx fix">Fixed</i>' : due ? '<i class="tagx due">Due</i>' : '') +
+        (us.Morning && us.Evening ? '<i class="tagx">Both</i>' : '') + '<span class="bamt" id="b_amt_' + idx + '">Rs 0</span></div>' +
+        '<div class="bf"><label class="bi rate"><span>Rate</span><input type="number" inputmode="decimal" step="any" id="b_r_' + idx + '" value="' + esc(rateVal) + '" placeholder="Rs/L"></label>' +
+        (showM ? '<label class="bi"><span>Morning L</span><input type="number" inputmode="decimal" step="any" id="b_m_' + idx + '" value="' + esc(mVal) + '" placeholder="' + esc(y.m ? y.m : '0') + '"></label>' : '') +
+        (showE ? '<label class="bi"><span>Evening L</span><input type="number" inputmode="decimal" step="any" id="b_e_' + idx + '" value="' + esc(eVal) + '" placeholder="' + esc(y.e ? y.e : '0') + '"></label>' : '') + '</div></div>';
+    }
+  });
+  h += '</div>';
+  tableDiv.innerHTML = h;
+  tableDiv.oninput = function (e) { ui.rowCalc(e.target); ui.bulkSum(); };
+  panel._bulkItems = items; panel._bulkType = type; panel._bulkDate = date;
+  items.forEach(function (n, i) { ui.rowCalc($('b_m_' + i) || $('b_e_' + i)); });
+  ui.bq(ui._q || '');
+  ui.bulkSum();
+  ui.renderDayCheck();
+};
+ui.rowCalc = function (el) {
+  if (!el || !el.id) return;
+  var m = /^b_[mer]_(\d+)$/.exec(el.id); if (!m) return;
+  var i = m[1], mi = $('b_m_' + i), ei = $('b_e_' + i), ri = $('b_r_' + i), row = el.closest('.brow');
+  var l = (mi ? num(mi.value) : 0) + (ei ? num(ei.value) : 0);
+  if (ri) { var a = $('b_amt_' + i); if (a) a.textContent = 'Rs ' + fmt(num(ri.value) * l); }
+  if (row && row.classList.contains('prod')) row.classList.toggle('has', l > 0);
+};
+ui.bulkSum = function () {
+  var panel = $('bulkPanel'), items = panel._bulkItems || [], isSale = panel._bulkType === 'Milk Sale';
+  var n = 0, lm = 0, le = 0, rs = 0;
+  items.forEach(function (nm, i) {
+    var m = $('b_m_' + i), e = $('b_e_' + i), r = $('b_r_' + i), mv = m ? num(m.value) : 0, ev = e ? num(e.value) : 0;
+    if (mv || ev) n++;
+    lm += mv; le += ev; if (r) rs += num(r.value) * (mv + ev);
+  });
+  var tot = pro.L(lm + le);
+  $('bulkSum').innerHTML = isSale
+    ? '<b>' + n + '</b> customer' + (n === 1 ? '' : 's') + ' · <b>' + tot + ' L</b><br>Rs <b>' + fmt(rs) + '</b>'
+    : '<b>' + n + '</b> animal' + (n === 1 ? '' : 's') + ' · <b>' + tot + ' L</b><br>Morning ' + pro.L(lm) + ' · Evening ' + pro.L(le);
+  $('bulkSave').textContent = n ? 'Save ' + n : 'Save';
+};
+ui.bq = function (q) {
+  ui._q = q; q = String(q || '').toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll('#blist .brow'), function (r) { r.style.display = r.getAttribute('data-n').indexOf(q) > -1 ? '' : 'none'; });
+};
+ui.copyYest = function () {
+  var panel = $('bulkPanel'), items = panel._bulkItems || [], date = panel._bulkDate, isSale = panel._bulkType === 'Milk Sale';
+  var yd = new Date(date + 'T00:00:00'); yd.setDate(yd.getDate() - 1); yd = ymd(yd);
+  var y = {}, c = 0;
+  ui.rows().forEach(function (r) {
+    if (r.d !== yd) return;
+    if (!isSale && r.t === 'Milk Production') y[r.a] = { m: r.m, e: r.e };
+    if (isSale && r.t === 'Milk Sale') { var o = y[r.c] || (y[r.c] = { m: '', e: '' }); if (r.s === 'Morning') o.m = r.l; if (r.s === 'Evening') o.e = r.l; }
+  });
+  items.forEach(function (n, i) {
+    var v = y[n]; if (!v) return;
+    var m = $('b_m_' + i), e = $('b_e_' + i);
+    if (m && m.value === '' && v.m !== '' && v.m != null) { m.value = v.m; c++; }
+    if (e && e.value === '' && v.e !== '' && v.e != null) { e.value = v.e; c++; }
+    ui.rowCalc(m || e);
+  });
+  ui.bulkSum(); ui.stashDraft();
+  show(c ? 'Copied ' + c + ' values from yesterday. Check them, then save.' : 'Nothing to copy from yesterday.', c ? 'ok' : 'err');
+};
+ui.clearBulk = function () {
+  var panel = $('bulkPanel'), items = panel._bulkItems || [];
+  if (!confirm('Clear all litres typed on this screen?')) return;
+  items.forEach(function (n, i) { ['m', 'e'].forEach(function (k) { var el = $('b_' + k + '_' + i); if (el) el.value = ''; }); ui.rowCalc($('b_m_' + i) || $('b_e_' + i)); });
+  delete DRAFT[panel._bulkType + '|' + panel._bulkDate];
+  ui.bulkSum();
+};
+var _openApp2 = ui.openApp;
+ui.openApp = function () { _openApp2.apply(ui, arguments); ui.updateDateBar(); };
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
