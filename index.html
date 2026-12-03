@@ -79,11 +79,98 @@
     .row2 { grid-template-columns: 1fr; }
     .types { grid-template-columns: 1fr 1fr; }
   }
+
+/* ===== Professional layer ===== */
+:root { --g1:#14533a; --g2:#1f6140; --g3:#2f8f5f; --cream:#fff8e6; --amber:#c98a1b; --ink:#16251d; --mut:#5d7366; --line:#dfe9e3; --bg:#f2f6f3; --card:#fff; --red:#c0392b; --shadow:0 1px 2px rgba(20,60,40,.06),0 6px 18px rgba(20,60,40,.07); }
+body { background: var(--bg); color: var(--ink); padding-bottom: calc(84px + env(safe-area-inset-bottom)); letter-spacing:.005em; }
+header { background: linear-gradient(135deg,var(--g1),var(--g3)); padding: 10px 14px; min-height: 56px; box-shadow: 0 2px 10px rgba(20,60,40,.25); }
+header .brand { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
+header .logo { width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.18); display:grid; place-items:center; flex:none; }
+header .bt { line-height:1.1; min-width:0; }
+header .bt b { display:block; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+header .bt small { font-size:11px; opacity:.8; font-weight:500; }
+#stat { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:6px 10px; max-width:130px; }
+.dot { width:8px; height:8px; border-radius:50%; background:#9aa; display:inline-block; flex:none; }
+.dot.ok { background:#6ee7a0; box-shadow:0 0 0 3px rgba(110,231,160,.25); }
+.dot.wait,.dot.busy { background:#ffd166; box-shadow:0 0 0 3px rgba(255,209,102,.25); }
+.dot.off { background:#ff8b7b; }
+.dot.attn { background:#ff6b5e; box-shadow:0 0 0 3px rgba(255,107,94,.3); }
+#sheetSwitcher { display:none; }
+#gear { font-size:20px; width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:rgba(255,255,255,.14); }
+#nav { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; background:rgba(255,255,255,.96); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -6px 20px rgba(20,60,40,.08); }
+#nav button { flex:1; border:0; background:none; padding:9px 2px 8px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:600; color:var(--mut); position:relative; }
+#nav button svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#nav button.on { color:var(--g2); }
+#nav button.on::before { content:''; position:absolute; top:0; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:var(--g2); }
+#nav .badge { position:absolute; top:4px; left:calc(50% + 6px); background:var(--red); color:#fff; font-size:10px; min-width:16px; height:16px; border-radius:8px; display:none; align-items:center; justify-content:center; padding:0 4px; }
+main { padding:14px; }
+.card,.who,.setup-card,#bulkPanel { border-radius:16px; border:1px solid var(--line); box-shadow:var(--shadow); }
+.card b { font-size:20px; }
+.t { border-radius:14px; border:1.5px solid var(--line); font-weight:600; font-size:13px; padding:13px 6px; box-shadow:0 1px 2px rgba(20,60,40,.04); }
+.t.on { background:linear-gradient(135deg,var(--g1),var(--g3)); border-color:var(--g2); }
+button.save { background:linear-gradient(135deg,var(--g1),var(--g3)); border-radius:14px; box-shadow:0 6px 16px rgba(31,97,64,.25); }
+button.save:active { transform:scale(.99); }
+input,select { border-radius:12px; border:1.5px solid #c9d8cf; }
+input:focus,select:focus { outline:none; border-color:var(--g3); box-shadow:0 0 0 3px rgba(47,143,95,.18); }
+.chip { border-radius:20px; font-weight:600; }
+.chip.active { background:var(--g2); }
+table { border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+.page-title { font-size:22px; font-weight:800; margin:4px 0 2px; }
+.page-sub { color:var(--mut); font-size:13px; margin-bottom:12px; }
+.hero { background:linear-gradient(135deg,var(--g1),var(--g3)); color:#fff; border-radius:20px; padding:18px; box-shadow:0 10px 28px rgba(20,83,58,.3); }
+.hero h2 { margin:0; font-size:20px; font-weight:800; }
+.hero p { margin:3px 0 0; font-size:13px; opacity:.85; }
+.syncrow { display:flex; align-items:center; gap:10px; margin-top:14px; background:rgba(255,255,255,.14); border-radius:14px; padding:10px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+.syncrow small { display:block; opacity:.8; font-weight:500; font-size:11px; }
+.kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; box-shadow:var(--shadow); }
+.kpi small { color:var(--mut); font-size:12px; font-weight:600; display:block; }
+.kpi b { font-size:24px; font-weight:800; display:block; margin:3px 0 1px; font-variant-numeric:tabular-nums; }
+.kpi span { font-size:11.5px; color:var(--mut); }
+.kpi.wide { grid-column:1 / -1; }
+.att { background:#fff7e0; border:1px solid #f0dca0; border-radius:14px; padding:11px 13px; margin-bottom:8px; font-size:13.5px; display:flex; gap:10px; align-items:center; cursor:pointer; }
+.att.bad { background:#fdeceb; border-color:#f3b7b1; }
+.att.good { background:#e8f6ee; border-color:#bfe3cd; cursor:default; }
+.att b { flex:1; font-weight:600; }
+.qa { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.qa button { border:1px solid var(--line); background:var(--card); border-radius:16px; padding:13px 4px; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--ink); box-shadow:var(--shadow); }
+.qa button i { font-style:normal; font-size:22px; line-height:1; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow); margin-top:10px; }
+.legend { display:flex; gap:14px; font-size:12px; color:var(--mut); margin-top:6px; }
+.legend i { width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:5px; }
+.li { display:flex; align-items:center; gap:12px; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-top:8px; box-shadow:var(--shadow); cursor:pointer; font-weight:600; }
+.li span.ic { width:38px; height:38px; border-radius:11px; background:#e6f2ec; display:grid; place-items:center; font-size:19px; flex:none; }
+.li small { display:block; color:var(--mut); font-weight:500; font-size:12px; }
+.li .ch { margin-left:auto; color:#9ab; font-size:20px; }
+.crow { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #edf3ef; font-size:14px; }
+.crow:last-child { border-bottom:0; }
+.crow b { font-variant-numeric:tabular-nums; }
+.logrow { padding:10px 0; border-bottom:1px solid #edf3ef; font-size:13px; }
+.logrow small { color:var(--mut); display:block; }
+.logrow .a { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; background:#e6f2ec; color:var(--g2); margin-right:6px; }
+.logrow .a.del { background:#fdeceb; color:var(--red); }
+#lock { position:fixed; inset:0; z-index:1000; background:linear-gradient(160deg,var(--g1),var(--g3)); color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+#lock h2 { margin:14px 0 4px; font-size:22px; }
+#lock p { margin:0 0 18px; opacity:.85; font-size:14px; min-height:20px; text-align:center; }
+.pdots { display:flex; gap:14px; margin-bottom:22px; }
+.pdots i { width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,.8); }
+.pdots i.f { background:#fff; }
+.pad { display:grid; grid-template-columns:repeat(3,74px); gap:14px; }
+.pad button { height:74px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:26px; font-weight:600; }
+.pad button:active { background:rgba(255,255,255,.35); }
+.pad button.ghost { background:none; font-size:14px; }
+@media (max-width:360px){ .pad { grid-template-columns:repeat(3,66px); gap:10px; } .pad button { height:66px; } }
+@media (min-width:760px){ main { max-width:760px; } }
+@media print { #nav, header { display:none !important; } }
 </style>
 </head>
 <body>
 <header>
-  <b>Dairy Farm</b>
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5C9 7 5.5 10.2 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 10.2 15 7 12 2.5z"/></svg></div>
+    <div class="bt"><b id="farmName">Dairy Farm</b><small id="farmSub">Farm records</small></div>
+  </div>
   <span id="stat" onclick="ui.sync()">...</span>
   <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
   <span id="gear" onclick="ui.showSetup()">&#9881;</span>
@@ -112,14 +199,6 @@
 </main>
 
 <div id="app" style="display:none">
-<div class="tabs">
-  <div class="tab on" id="tabE">Enter</div>
-  <div class="tab" id="tabR">Report</div>
-  <div class="tab" id="tabC">Customers</div>
-  <div class="tab" id="tabM">Medicine</div>
-  <div class="tab" id="tabY">Years</div>
-</div>
-
 <main id="pgEnter">
   <label>Date</label>
   <input type="date" id="date">
@@ -163,9 +242,10 @@
   <div style="margin-bottom:10px;">
     <label style="font-weight:600">View data from:</label>
     <div class="chips">
-      <div class="chip" onclick="ui.setReportScope('current')">Current Year Only</div>
-      <div class="chip" onclick="ui.setReportScope('all')">All Years Combined</div>
+      <div class="chip active" id="scCur" onclick="ui.setReportScope('current')">Current Year Only</div>
+      <div class="chip" id="scAll" onclick="ui.setReportScope('all')">All Years Combined</div>
     </div>
+    <div class="stamp" id="scopeInfo" style="text-align:left"></div>
   </div>
   <div class="chips">
     <div class="chip rchip" data-p="today">Today</div>
@@ -243,6 +323,59 @@
     </div>
   </div>
 </main>
+<main id="pgHome"></main>
+
+<main id="pgClose" style="display:none"></main>
+
+<main id="pgMore" style="display:none">
+  <div class="page-title">More</div>
+  <div class="page-sub">Tools, security and settings</div>
+  <div class="li" onclick="ui.tab('Z')"><span class="ic">&#128210;</span><div>Daily closing<small>End-of-day summary you can share</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('M')"><span class="ic">&#128138;</span><div>Medicine list<small>Names and what each is used for</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('L')"><span class="ic">&#128220;</span><div>Activity log<small>Who added, changed or deleted what</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('Y')"><span class="ic">&#128197;</span><div>Year sheets<small>Switch between yearly spreadsheets</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('S')"><span class="ic">&#128274;</span><div>Security &amp; farm name<small id="pinState">PIN lock</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.showSetup()"><span class="ic">&#9881;</span><div>Connection<small>Web app link, key and your name</small></div><span class="ch">&rsaquo;</span></div>
+</main>
+
+<main id="pgLog" style="display:none">
+  <div class="page-title">Activity log</div>
+  <div class="page-sub">Latest changes made by everyone using the app</div>
+  <button class="refresh" style="padding:10px 14px;border-radius:10px" onclick="pro.loadLog()">Refresh</button>
+  <div id="logBox" class="panel"></div>
+</main>
+
+<main id="pgSec" style="display:none">
+  <div class="page-title">Security &amp; farm name</div>
+  <div class="page-sub">The PIN stops other people opening the app on this phone.</div>
+  <div class="panel">
+    <b id="secState">PIN lock is off</b>
+    <div id="secBtns" style="margin-top:10px"></div>
+    <div class="bulk-hint">The app locks again after 2 minutes away. The PIN protects this phone only; it does not replace the secret key.</div>
+  </div>
+  <div class="panel">
+    <label style="margin-top:0">Farm name (shown on PDFs and the header)</label>
+    <input id="farmInput" type="text" placeholder="Satti Dairy Farm">
+    <label>Farm phone (optional, shown on invoices)</label>
+    <input id="farmPhone" type="text" placeholder="03xx xxxxxxx">
+    <button class="save" onclick="pro.saveBrand()">Save</button>
+    <div id="brandMsg" style="margin-top:8px"></div>
+  </div>
+</main>
+<nav id="nav">
+  <button id="tabH" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button id="tabE"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Enter<span class="badge" id="qBadge"></span></button>
+  <button id="tabR"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+  <button id="tabC"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5c2 .7 3.5 2.6 3.5 5.5"/></svg>Customers</button>
+  <button id="tabX"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+</nav>
+</div>
+<div id="lock">
+  <svg width="46" height="46" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5C9 7 5.5 10.2 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 10.2 15 7 12 2.5z"/></svg>
+  <h2 id="lockTitle">Enter PIN</h2>
+  <p id="lockMsg"></p>
+  <div class="pdots" id="pdots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
 </div>
 
 <script>
@@ -446,7 +579,7 @@ var ui = {
     ui.renderQueue();
     ui.renderRecent();
     var cs = $('csel'), cur = cs.value;
-    cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
+    cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().allCustomers.map(function (c) {
       return '<option>' + esc(c) + '</option>';
     }).join('');
     cs.value = cur;
@@ -510,10 +643,38 @@ var ui = {
     });
     L.customers.sort(natSort);
     L.animals.sort(natSort);
+    var IN = ui.inactiveMap();
+    L.allCustomers = L.customers.slice();
+    L.inactive = L.customers.filter(function (c) { return IN[c]; });
+    L.customers = L.customers.filter(function (c) { return !IN[c]; });
     return L;
+  },
+  inactiveMap: function () {
+    var set = Object.assign({}, (D.lists && D.lists.usual) || {});
+    Q.forEach(function (x) {
+      if (x.status === 'done') return;
+      if ((x.kind === 'customer' && x.usual) || x.kind === 'setUsual') set[x.name] = x.usual;
+    });
+    var o = {}; Object.keys(set).forEach(function (c) { if (set[c] === 'Inactive') o[c] = 1; });
+    return o;
+  },
+  setInactive: function (i, flag) {
+    var name = flag ? $('manageBox')._names[i] : $('manageBox')._inactive[i];
+    if (flag && !confirm('Remove ' + name + ' from all lists? His history and balance stay.')) return;
+    Q = Q.filter(function (x) { return !(x.status !== 'done' && x.kind === 'setUsual' && x.name === name); });
+    Q.push({ id: uid(), kind: 'setUsual', name: name, usual: flag ? 'Inactive' : 'None', status: 'pending' });
+    kvSet('queue', Q); ui.renderAll(); ui.renderManage(); ui.renderBulkPanel(); backend.sync();
   },
   custs: function () {
     var A = (D.customers || []).slice();
+    if (reportScope === 'all' && D.all && D.all.customers && D.all.customers.length) {
+      var first = {};
+      D.all.customers.forEach(function (c) {
+        var k = c[0], y = String(c[4] || '');
+        if (!first[k] || y < first[k][1]) first[k] = [c, y];
+      });
+      A = Object.keys(first).map(function (k) { return first[k][0].slice(0, 4); });
+    }
     Q.forEach(function (x) {
       if (x.status !== 'done' && x.kind === 'customer' && !A.some(function (c) { return c[0] === x.name; }))
         A.push([x.name, x.phone || '', x.address || '', num(x.opening)]);
@@ -935,7 +1096,7 @@ var ui = {
     if (!ui._manage || type !== 'Milk Sale') { box.innerHTML = ''; return; }
     var L = ui.effLists(), U = ui.usual($('date').value || ymd(new Date()));
     var h = '<div style="margin-top:10px;padding:10px;background:#fff;border:1px solid #dbe6df;border-radius:12px"><b>Who gets Morning / Evening milk</b>' +
-      '<div style="font-size:12px;color:#567;margin:4px 0 8px">Tick Morning and/or Evening for each customer. Untick both to remove them from both lists.</div>' +
+      '<div style="font-size:12px;color:#567;margin:4px 0 8px">Tick Morning and/or Evening for each customer. Untick both to keep them but off both lists. Press Stop when a customer has left for good.</div>' +
       '<input type="text" id="mgSearch" placeholder="Search customers..." oninput="ui.filterManage()" style="margin-bottom:8px">' +
       '<div id="mgList" style="max-height:260px;overflow-y:auto;border:1px solid #ccc;padding:4px">';
     L.customers.forEach(function (c, i) {
@@ -943,12 +1104,20 @@ var ui = {
       h += '<div class="mg-item" data-name="' + esc(c).toLowerCase() + '" style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #eee">' +
         '<span style="flex:1">' + esc(c) + '</span>' +
         '<label style="margin:0"><input type="checkbox" id="mgM' + i + '" ' + (u.Morning ? 'checked' : '') + ' onchange="ui.setUsual(' + i + ')"> Morning</label>' +
-        '<label style="margin:0"><input type="checkbox" id="mgE' + i + '" ' + (u.Evening ? 'checked' : '') + ' onchange="ui.setUsual(' + i + ')"> Evening</label></div>';
+        '<label style="margin:0"><input type="checkbox" id="mgE' + i + '" ' + (u.Evening ? 'checked' : '') + ' onchange="ui.setUsual(' + i + ')"> Evening</label>' +
+        '<button class="sm" style="margin:0;color:#b33" onclick="ui.setInactive(' + i + ',true)">Stop</button></div>';
     });
     h += '</div><div style="margin-top:10px"><b>Add a new customer</b><input type="text" id="mgName" placeholder="Customer name" style="margin:6px 0">' +
       '<label style="display:inline-flex;gap:4px;margin-right:12px"><input type="checkbox" id="mgNM"> Morning</label><label style="display:inline-flex;gap:4px"><input type="checkbox" id="mgNE"> Evening</label>' +
       '<button class="save" style="margin-top:8px" onclick="ui.addQuick()">Add customer</button></div></div>';
-    box.innerHTML = h; box._names = L.customers.slice();
+    if (L.inactive.length) {
+      h += '<div style="margin-top:10px"><b>Inactive customers (' + L.inactive.length + ')</b><div style="font-size:12px;color:#567;margin:4px 0">No longer buying. History and balance are kept.</div>';
+      L.inactive.forEach(function (c, i) {
+        h += '<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #eee"><span style="flex:1;color:#678">' + esc(c) + '</span><button class="sm" style="margin:0" onclick="ui.setInactive(' + i + ',false)">Bring back</button></div>';
+      });
+      h += '</div>';
+    }
+    box.innerHTML = h; box._names = L.customers.slice(); box._inactive = L.inactive.slice();
   },
   filterManage: function () {
     var q = $('mgSearch').value.toLowerCase();
@@ -964,7 +1133,7 @@ var ui = {
   addQuick: function () {
     var n = $('mgName').value.trim(), m = $('mgNM').checked, e = $('mgNE').checked, L = ui.effLists();
     if (!n) { show('Enter the customer name.', 'err'); return; }
-    if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
+    if (L.allCustomers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists (it may be inactive - see below).', 'err'); return; }
     Q.push({ id: uid(), kind: 'customer', name: n, phone: '', address: '', opening: '', rate: '', usual: m && e ? 'Both' : m ? 'Morning' : e ? 'Evening' : 'None', fm: '', fe: '', status: 'pending' });
     kvSet('queue', Q); show('Customer "' + n + '" added.', 'ok'); ui.renderAll(); ui.renderManage(); ui.renderBulkPanel(); backend.sync();
   },
@@ -991,7 +1160,7 @@ var ui = {
       var u = set[c];
       if (u === 'Morning' || u === 'Evening' || u === 'Both')
         out[c] = { Morning: u !== 'Evening', Evening: u !== 'Morning', explicit: true };
-      else if (u === 'None') out[c] = { Morning: false, Evening: false, explicit: true };
+      else if (u === 'None' || u === 'Inactive') out[c] = { Morning: false, Evening: false, explicit: true };
     });
     return out;
   },
@@ -1196,7 +1365,8 @@ var ui = {
     return null;
   },
   rows: function () {
-    var entries = (D && D.entries ? D.entries : []);
+    var useAll = reportScope === 'all' && D && D.all;
+    var entries = useAll ? (D.all.entries || []) : (D && D.entries ? D.entries : []);
 
     // Convert to objects, keeping the year if it exists as the 15th element
     var synced = entries.map(function(a) {
@@ -1206,7 +1376,7 @@ var ui = {
     });
 
     // If reportScope is 'current', filter by active sheet's year if available
-    if (reportScope === 'current') {
+    if (reportScope === 'current' && !useAll) {
       var activeYear = (D.sheets && D.sheets.find(function(s){return s.active;}) || {}).year;
       if (activeYear) {
         synced = synced.filter(function(r) { return !r.year || r.year === activeYear; });
@@ -1315,7 +1485,7 @@ var ui = {
     if (type === 'New Customer') {
       var n = v('cname');
       if (!n) { show('Enter the customer name.', 'err'); return; }
-      if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
+      if (L.allCustomers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
       Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), usual: v('csess'), fm: v('cfm'), fe: v('cfe'), status: 'pending' });
       ui.afterSave('Customer "' + n + '" added.');
     } else if (type === 'Medicine') {
@@ -1473,14 +1643,8 @@ var ui = {
       html += '<button class="save" style="width:auto; padding:10px 16px;" onclick="ui.addNewSheet()">Add</button>';
       html += '</div><div id="addSheetMsg"></div></div>';
       $('rep').innerHTML = html;
-      $('pgRep').style.display = 'block';
-      $('pgEnter').style.display = 'none';
-      $('pgCust').style.display = 'none';
-      $('pgMed').style.display = 'none';
-      $('tabE').className = 'tab';
-      $('tabR').className = 'tab on';
-      $('tabC').className = 'tab';
-      $('tabM').className = 'tab';
+      ui.tab('R');
+      $('rep').innerHTML = html;
     }).catch(function (e) { show('Error: ' + e.message, 'err'); });
   },
   addNewSheet: function () {
@@ -1534,7 +1698,32 @@ var ui = {
   },
   setReportScope: function (scope) {
     reportScope = scope;
-    if ($('rf').value && $('rt').value) ui.loadReport();
+    $('scCur').className = 'chip' + (scope === 'current' ? ' active' : '');
+    $('scAll').className = 'chip' + (scope === 'all' ? ' active' : '');
+    var done = function () {
+      var info = scope === 'all' && D.all ? 'All years: ' + (D.all.sheets || []).filter(function (x) { return !x.error; }).map(function (x) { return x.year; }).join(', ') + (D.all.sheets && D.all.sheets.some(function (x) { return x.error; }) ? ' (some years could not be read)' : '') : '';
+      $('scopeInfo').textContent = info;
+      pro.refresh();
+      if ($('rf').value && $('rt').value) ui.loadReport();
+      if ($('cf').value && $('ct').value) ui.loadCust();
+    };
+    if (scope === 'all') ui.loadAllYears().then(done); else done();
+  },
+  loadAllYears: function () {
+    if (!CFG || !navigator.onLine) {
+      if (!D.all) { reportScope = 'current'; $('scCur').className = 'chip active'; $('scAll').className = 'chip'; show('Connect to the internet once to load all years.', 'err'); }
+      return Promise.resolve();
+    }
+    $('scopeInfo').textContent = 'Loading all years…';
+    return backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: CFG.key, action: 'syncAll' }) })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error((d && d.error) || 'failed');
+        D.all = { entries: d.entries || [], customers: d.customers || [], sheets: d.sheets || [], at: Date.now() };
+        return kvSet('data', D);
+      }).catch(function (e) {
+        if (!D.all) { reportScope = 'current'; $('scCur').className = 'chip active'; $('scAll').className = 'chip'; }
+        $('scopeInfo').textContent = 'Could not load all years: ' + e.message;
+      });
   },
   balances: function (upTo) {
     var M = {};
@@ -1981,7 +2170,9 @@ var ui = {
     });
   },
   applySync: function (d) {
+    var keepAll = D && D.all;
     D = { lists: d.lists || {}, entries: d.entries || [], customers: d.customers || [], sheets: d.sheets || [], at: Date.now() };
+    if (keepAll) D.all = keepAll;
     return kvSet('data', D);
   },
   sync: function () { backend.sync(); }
@@ -2054,6 +2245,7 @@ var backend = {
       });
       if (!d.ok) throw new Error(d.error === 'bad key' ? 'Wrong secret key' : (d.error || 'sync failed'));
       await ui.applySync(d);
+      if (reportScope === 'all') await ui.loadAllYears();
       online = true;
       lastErr = '';
     })().catch(function (e) {
@@ -2067,6 +2259,378 @@ var backend = {
   }
 };
 
+/* ==================== PROFESSIONAL LAYER ==================== */
+var pro = {
+  cur: 'H', pin: '', mode: '', after: '', buf: '', tmp: '', tries: 0, until: 0, hiddenAt: 0, clDate: '',
+
+  brand: function () {
+    return { name: (CFG && CFG.farm) || 'Satti Dairy Farm', phone: (CFG && CFG.fphone) || '' };
+  },
+  applyBrand: function () {
+    var b = pro.brand();
+    $('farmName').textContent = b.name;
+    document.title = b.name;
+  },
+  logoSvg: function (c, s) {
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 2.5C9 7 5.5 10.2 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 10.2 15 7 12 2.5z"/></svg>';
+  },
+  L: function (n) { return (Math.round(n * 10) / 10).toFixed(1); },
+
+  /* ---- one day, split by session ---- */
+  day: function (date) {
+    var o = { pm: 0, pe: 0, sm: 0, se: 0, sn: 0, bm: 0, be: 0, bn: 0, paid: 0, exp: 0, n: 0 };
+    ui.rows().forEach(function (r) {
+      if (r.d !== date) return;
+      o.n++;
+      if (r.t === 'Milk Production') { o.pm += num(r.m); o.pe += num(r.e); }
+      else if (r.t === 'Milk Sale') {
+        var l = num(r.l), b = ui.bill(r);
+        if (r.s === 'Morning') { o.sm += l; o.bm += b; }
+        else if (r.s === 'Evening') { o.se += l; o.be += b; }
+        else { o.sn += l; o.bn += b; }
+      }
+      else if (r.t === 'Payment Received') o.paid += num(r.amt);
+      else if (r.t === 'Expense') o.exp += num(r.amt);
+    });
+    o.prod = o.pm + o.pe; o.sold = o.sm + o.se + o.sn; o.sales = o.bm + o.be + o.bn;
+    return o;
+  },
+  missing: function (date) {
+    var U = ui.usual(date), have = {}, miss = { Morning: [], Evening: [] };
+    ui.rows().forEach(function (r) {
+      if (r.t === 'Milk Sale' && r.d === date && r.s) (have[r.c] || (have[r.c] = {}))[r.s] = 1;
+    });
+    Object.keys(U).sort(natSort).forEach(function (c) {
+      ['Morning', 'Evening'].forEach(function (s) { if (U[c][s] && !(have[c] && have[c][s])) miss[s].push(c); });
+    });
+    return miss;
+  },
+  attention: function () {
+    return Q.filter(function (x) { return x.status === 'conflict' || x.status === 'error'; }).length;
+  },
+
+  /* ---- navigation ---- */
+  goType: function (t, sess) {
+    ui.tab('E');
+    $('date').value = ymd(new Date());
+    if (sess) saleSession = sess;
+    type = t; selectedCustomers.clear();
+    ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); ui.renderManage();
+    window.scrollTo(0, 0);
+  },
+  refresh: function () {
+    var n = Q.filter(function (x) { return x.status !== 'done'; }).length;
+    var bd = $('qBadge'); if (bd) { bd.textContent = n; bd.style.display = n ? 'flex' : 'none'; }
+    if (pro.cur === 'H') pro.renderHome();
+    var ps = $('pinState'); if (ps) ps.textContent = pro.pin ? 'PIN lock is on' : 'PIN lock is off';
+  },
+
+  /* ---- HOME ---- */
+  renderHome: function () {
+    var box = $('pgHome'); if (!box || !D) return;
+    var now = new Date(), today = ymd(now), hr = now.getHours();
+    var greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    var d = pro.day(today), y = pro.day(ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)));
+    var w = ui.waiting(), att = pro.attention(), conn = navigator.onLine;
+    var st = busy ? ['Syncing…', 'Sending your entries'] :
+      !conn ? ['Offline', 'Entries are safe on this phone and upload when you are online'] :
+      w ? [w + ' waiting to upload', 'Tap to sync now'] :
+      ['All saved', D.at ? 'Updated ' + new Date(D.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' · tap to sync' : 'Tap to sync'];
+    var dotc = busy ? 'busy' : !conn ? 'off' : w ? 'wait' : 'ok';
+
+    var h = '<div class="hero"><h2>' + greet + (CFG && CFG.name ? ', ' + esc(CFG.name) : '') + '</h2><p>' +
+      now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' +
+      '<div class="syncrow" onclick="ui.sync()"><i class="dot ' + dotc + '"></i><div>' + st[0] + '<small>' + esc(st[1]) + '</small></div></div></div>';
+
+    var items = '';
+    if (att) items += '<div class="att bad" onclick="ui.tab(\'E\')">&#9888;&#65039;<b>' + att + ' entr' + (att > 1 ? 'ies need' : 'y needs') + ' your attention</b><span>&rsaquo;</span></div>';
+    var miss = pro.missing(today);
+    if (miss.Morning.length) items += '<div class="att" onclick="pro.goType(\'Milk Sale\',\'Morning\')">&#127774;<b>' + miss.Morning.length + ' usual morning sale' + (miss.Morning.length > 1 ? 's' : '') + ' not entered</b><span>&rsaquo;</span></div>';
+    if (hr >= 14 && miss.Evening.length) items += '<div class="att" onclick="pro.goType(\'Milk Sale\',\'Evening\')">&#127769;<b>' + miss.Evening.length + ' usual evening sale' + (miss.Evening.length > 1 ? 's' : '') + ' not entered</b><span>&rsaquo;</span></div>';
+    if (!D.at) items += '<div class="att bad" onclick="ui.sync()">&#128268;<b>No data downloaded yet. Connect once to download.</b><span>&rsaquo;</span></div>';
+    if (!items) items = '<div class="att good">&#9989;<b>Nothing needs attention right now</b></div>';
+    h += '<div style="margin-top:12px">' + items + '</div>';
+
+    function dl(a, b) { var x = a - b; return x === 0 ? '' : (x > 0 ? '&#9650; ' : '&#9660; ') + pro.L(Math.abs(x)) + ' L vs yesterday'; }
+    h += '<div class="kpis">' +
+      '<div class="kpi"><small>Milk produced</small><b>' + pro.L(d.prod) + ' L</b><span>' + (d.prod || y.prod ? dl(d.prod, y.prod) || 'same as yesterday' : 'nothing entered yet') + '</span></div>' +
+      '<div class="kpi"><small>Milk sold</small><b>' + pro.L(d.sold) + ' L</b><span>Morning ' + pro.L(d.sm) + ' · Evening ' + pro.L(d.se) + '</span></div>' +
+      '<div class="kpi"><small>Sales today</small><b>Rs ' + fmt(d.sales) + '</b><span>Cash received Rs ' + fmt(d.paid) + '</span></div>' +
+      '<div class="kpi"><small>Expenses today</small><b class="' + (d.exp ? 'neg' : '') + '">Rs ' + fmt(d.exp) + '</b><span>' + d.n + ' entr' + (d.n === 1 ? 'y' : 'ies') + ' today</span></div>' +
+      '</div>';
+
+    h += '<h4>Quick entry</h4><div class="qa">' +
+      '<button onclick="pro.goType(\'Milk Sale\',\'Morning\')"><i>&#127774;</i>Morning sales</button>' +
+      '<button onclick="pro.goType(\'Milk Sale\',\'Evening\')"><i>&#127769;</i>Evening sales</button>' +
+      '<button onclick="pro.goType(\'Milk Production\')"><i>&#128004;</i>Milk production</button>' +
+      '<button onclick="pro.goType(\'Payment Received\')"><i>&#128181;</i>Payment</button>' +
+      '<button onclick="pro.goType(\'Expense\')"><i>&#129534;</i>Expense</button>' +
+      '<button onclick="ui.tab(\'Z\')"><i>&#128210;</i>Daily closing</button></div>';
+
+    h += '<h4>Last 7 days</h4><div class="panel">' + pro.chart7() + '</div>';
+
+    var IN = ui.inactiveMap(), B = ui.balances('9999-12-31'), owing = [], tot = 0;
+    Object.keys(B).forEach(function (k) { if (B[k].bal > 0.5) { owing.push({ n: k, v: B[k].bal }); tot += B[k].bal; } });
+    owing.sort(function (a, b) { return b.v - a.v; });
+    if (owing.length) {
+      h += '<h4>Customers who owe you</h4><div class="panel"><div class="crow"><span>Total pending</span><b class="neg">Rs ' + fmt(tot) + '</b></div>' +
+        owing.slice(0, 5).map(function (o) { return '<div class="crow"><span>' + esc(o.n) + (IN[o.n] ? ' <small style="color:#8a9">(inactive)</small>' : '') + '</span><b>Rs ' + fmt(o.v) + '</b></div>'; }).join('') +
+        (owing.length > 5 ? '<div class="bulk-hint">+ ' + (owing.length - 5) + ' more in Customers</div>' : '') + '</div>';
+    }
+    box.innerHTML = h;
+  },
+  chart7: function () {
+    var now = new Date(), days = [], i;
+    for (i = 6; i >= 0; i--) days.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+    var data = days.map(function (dt) { var x = pro.day(ymd(dt)); return { l: dt.toLocaleDateString('en', { weekday: 'short' }), p: x.prod, s: x.sold }; });
+    var mx = 1; data.forEach(function (x) { mx = Math.max(mx, x.p, x.s); });
+    var W = 320, H = 130, base = 108, bh = 90, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Milk produced and sold, last 7 days">';
+    s += '<line x1="6" x2="314" y1="' + base + '" y2="' + base + '" stroke="#dfe9e3"/>';
+    data.forEach(function (x, k) {
+      var cx = 12 + k * 43, hp = Math.round(x.p / mx * bh), hs = Math.round(x.s / mx * bh);
+      s += '<rect x="' + cx + '" y="' + (base - hp) + '" width="15" height="' + hp + '" rx="3" fill="#2f8f5f"><title>' + x.l + ' produced ' + pro.L(x.p) + ' L</title></rect>';
+      s += '<rect x="' + (cx + 17) + '" y="' + (base - hs) + '" width="15" height="' + hs + '" rx="3" fill="#e0a526"><title>' + x.l + ' sold ' + pro.L(x.s) + ' L</title></rect>';
+      s += '<text x="' + (cx + 16) + '" y="124" font-size="10" fill="#5d7366" text-anchor="middle">' + x.l + '</text>';
+    });
+    s += '<text x="6" y="12" font-size="10" fill="#5d7366">' + Math.round(mx) + ' L</text></svg>';
+    s += '<div class="legend"><span><i style="background:#2f8f5f"></i>Produced</span><span><i style="background:#e0a526"></i>Sold</span></div>';
+    return s;
+  },
+
+  /* ---- DAILY CLOSING ---- */
+  closeData: function () {
+    var date = pro.clDate || ymd(new Date()), d = pro.day(date), m = pro.missing(date);
+    var notSold = d.prod - d.sold;
+    return { date: date, d: d, m: m, notSold: notSold, net: d.paid - d.exp };
+  },
+  renderClose: function () {
+    var c = pro.closeData(), d = c.d, box = $('pgClose');
+    var warn = [];
+    if (d.sold > d.prod + 0.05 && d.prod > 0) warn.push('Sold (' + pro.L(d.sold) + ' L) is more than produced (' + pro.L(d.prod) + ' L). Check the entries.');
+    if (!d.prod && d.sold) warn.push('No production entered for this day.');
+    if (d.sn) warn.push(pro.L(d.sn) + ' L of old sales have no Morning/Evening.');
+    ['Morning', 'Evening'].forEach(function (s) { if (c.m[s].length) warn.push(s + ' sales not entered for: ' + c.m[s].map(esc).join(', ')); });
+    var w = ui.waiting(); if (w) warn.push(w + ' entr' + (w > 1 ? 'ies are' : 'y is') + ' still waiting to upload.');
+    var h = '<div class="page-title">Daily closing</div><div class="page-sub">Check the day, then share or print it</div>' +
+      '<input type="date" id="clDate" value="' + c.date + '">' +
+      '<div class="panel"><table><tr><th></th><th>Produced</th><th>Sold</th><th>Sales Rs</th></tr>' +
+      '<tr><td>Morning</td><td>' + pro.L(d.pm) + '</td><td>' + pro.L(d.sm) + '</td><td>' + fmt(d.bm) + '</td></tr>' +
+      '<tr><td>Evening</td><td>' + pro.L(d.pe) + '</td><td>' + pro.L(d.se) + '</td><td>' + fmt(d.be) + '</td></tr>' +
+      (d.sn ? '<tr><td>No session</td><td>-</td><td>' + pro.L(d.sn) + '</td><td>' + fmt(d.bn) + '</td></tr>' : '') +
+      '<tr><td><b>Total</b></td><td><b>' + pro.L(d.prod) + '</b></td><td><b>' + pro.L(d.sold) + '</b></td><td><b>' + fmt(d.sales) + '</b></td></tr></table>' +
+      '<div class="crow"><span>Not sold (home use, calves, loss)</span><b>' + pro.L(c.notSold) + ' L</b></div></div>' +
+      '<div class="panel"><div class="crow"><span>Milk sales (credit + cash)</span><b>Rs ' + fmt(d.sales) + '</b></div>' +
+      '<div class="crow"><span>Payments received</span><b class="pos">Rs ' + fmt(d.paid) + '</b></div>' +
+      '<div class="crow"><span>Expenses</span><b class="neg">Rs ' + fmt(d.exp) + '</b></div>' +
+      '<div class="crow"><span><b>Net cash today</b></span><b class="' + (c.net >= 0 ? 'pos' : 'neg') + '">Rs ' + fmt(c.net) + '</b></div></div>';
+    h += warn.length ? '<h4>Check before closing</h4>' + warn.map(function (t) { return '<div class="att">&#9888;&#65039;<b>' + t + '</b></div>'; }).join('')
+      : '<div class="att good" style="margin-top:12px">&#9989;<b>Everything looks complete for ' + fd(c.date) + '</b></div>';
+    h += '<button class="wa" onclick="pro.shareClose()">Share on WhatsApp</button>' +
+      '<button class="save" style="margin-top:10px" onclick="pro.printClose()">Print / save as PDF</button>';
+    box.innerHTML = h;
+    $('clDate').onchange = function () { pro.clDate = this.value; pro.renderClose(); };
+  },
+  closeText: function () {
+    var c = pro.closeData(), d = c.d, b = pro.brand();
+    return '*' + b.name + ' - Daily closing*\n' + fd(c.date) +
+      '\n\nMilk produced: ' + pro.L(d.prod) + ' L (Morning ' + pro.L(d.pm) + ', Evening ' + pro.L(d.pe) + ')' +
+      '\nMilk sold: ' + pro.L(d.sold) + ' L (Morning ' + pro.L(d.sm) + ', Evening ' + pro.L(d.se) + ')' +
+      '\nNot sold: ' + pro.L(c.notSold) + ' L' +
+      '\n\nSales: Rs ' + fmt(d.sales) + '\nPayments received: Rs ' + fmt(d.paid) + '\nExpenses: Rs ' + fmt(d.exp) +
+      '\n*Net cash: Rs ' + fmt(c.net) + '*' + (CFG && CFG.name ? '\n\nEntered by ' + CFG.name : '');
+  },
+  shareClose: function () { window.open('https://wa.me/?text=' + encodeURIComponent(pro.closeText()), '_blank'); },
+  printClose: function () {
+    var c = pro.closeData(), d = c.d;
+    var html = '<table><tr><th></th><th>Produced (L)</th><th>Sold (L)</th><th>Sales (Rs)</th></tr>' +
+      '<tr><td>Morning</td><td>' + pro.L(d.pm) + '</td><td>' + pro.L(d.sm) + '</td><td>' + fmt(d.bm) + '</td></tr>' +
+      '<tr><td>Evening</td><td>' + pro.L(d.pe) + '</td><td>' + pro.L(d.se) + '</td><td>' + fmt(d.be) + '</td></tr>' +
+      (d.sn ? '<tr><td>No session</td><td>-</td><td>' + pro.L(d.sn) + '</td><td>' + fmt(d.bn) + '</td></tr>' : '') +
+      '<tr><td><b>Total</b></td><td><b>' + pro.L(d.prod) + '</b></td><td><b>' + pro.L(d.sold) + '</b></td><td><b>' + fmt(d.sales) + '</b></td></tr></table>' +
+      '<table><tr><td>Not sold (home use, calves, loss)</td><td>' + pro.L(c.notSold) + ' L</td></tr>' +
+      '<tr><td>Payments received</td><td>Rs ' + fmt(d.paid) + '</td></tr><tr><td>Expenses</td><td>Rs ' + fmt(d.exp) + '</td></tr>' +
+      '<tr><td><b>Net cash</b></td><td><b>Rs ' + fmt(c.net) + '</b></td></tr></table>';
+    ui.printHtml('Daily closing', html, fd(c.date));
+  },
+
+  /* ---- ACTIVITY LOG ---- */
+  loadLog: function () {
+    var box = $('logBox');
+    if (!navigator.onLine || !CFG) { box.innerHTML = '<div class="rec">Connect to the internet to see the activity log.</div>'; return; }
+    box.innerHTML = '<div class="rec">Loading…</div>';
+    backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: CFG.key, action: 'getAudit' }) })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'failed');
+        if (!r.rows.length) { box.innerHTML = '<div class="rec">No activity recorded yet.</div>'; return; }
+        box.innerHTML = r.rows.map(function (x) {
+          var del = /delete/i.test(x[1]);
+          return '<div class="logrow"><span class="a ' + (del ? 'del' : '') + '">' + esc(x[1]) + '</span>' + esc(x[3]) + '<small>' + esc(x[2] || 'unknown') + ' · ' + esc(x[0]) + '</small></div>';
+        }).join('');
+      }).catch(function (e) {
+        box.innerHTML = '<div class="rec">' + (/unknown action/i.test(e.message) ? 'Update Code.gs and redeploy to use the activity log.' : esc(e.message)) + '</div>';
+      });
+  },
+
+  /* ---- SECURITY / BRAND ---- */
+  renderSec: function () {
+    $('secState').textContent = pro.pin ? 'PIN lock is on' : 'PIN lock is off';
+    $('secBtns').innerHTML = pro.pin
+      ? '<button class="sm" style="margin:0 6px 0 0;padding:10px 14px" onclick="pro.lock(\'old\',\'change\')">Change PIN</button><button class="sm" style="margin:0 6px 0 0;padding:10px 14px" onclick="pro.lock(\'old\',\'remove\')">Remove PIN</button><button class="sm" style="margin:0;padding:10px 14px" onclick="pro.lock(\'unlock\')">Lock now</button>'
+      : '<button class="save" style="margin-top:0" onclick="pro.lock(\'new\',\'set\')">Set a 4-digit PIN</button>';
+    var b = pro.brand(); $('farmInput').value = b.name; $('farmPhone').value = b.phone;
+  },
+  saveBrand: function () {
+    CFG.farm = $('farmInput').value.trim() || 'Satti Dairy Farm';
+    CFG.fphone = $('farmPhone').value.trim();
+    kvSet('cfg', CFG).then(function () { pro.applyBrand(); $('brandMsg').innerHTML = '<div class="ok" style="padding:8px;border-radius:8px">Saved.</div>'; });
+  },
+  hash: async function (p) {
+    var s = 'dairy-pin:' + p;
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+      return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return 'f' + h;
+  },
+  buildPad: function () {
+    var p = $('pad'), h = '';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { h += '<button data-k="' + n + '">' + n + '</button>'; });
+    h += '<button class="ghost" data-k="cancel" id="padCancel">Cancel</button><button data-k="0">0</button><button class="ghost" data-k="del">&#9003;</button>';
+    p.innerHTML = h;
+    Array.prototype.forEach.call(p.querySelectorAll('button'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-k');
+        if (k === 'del') { pro.buf = pro.buf.slice(0, -1); pro.dots(); }
+        else if (k === 'cancel') pro.unlockHide();
+        else pro.press(k);
+      };
+    });
+  },
+  dots: function () {
+    Array.prototype.forEach.call($('pdots').children, function (d, i) { d.className = i < pro.buf.length ? 'f' : ''; });
+  },
+  lock: function (mode, after) {
+    if (!$('pad').children.length) pro.buildPad();
+    pro.mode = mode; pro.after = after || ''; pro.buf = ''; pro.tmp = '';
+    $('lock').style.display = 'flex';
+    $('padCancel').style.visibility = mode === 'unlock' ? 'hidden' : 'visible';
+    pro.say();
+    pro.dots();
+  },
+  say: function (extra) {
+    var t = { unlock: ['Enter PIN', 'Enter your 4-digit PIN to open'], old: ['Current PIN', 'Enter your current PIN'], 'new': ['New PIN', 'Choose a 4-digit PIN'], confirm: ['Confirm PIN', 'Enter the same PIN again'] }[pro.mode];
+    $('lockTitle').textContent = t[0]; $('lockMsg').textContent = extra || t[1];
+  },
+  unlockHide: function () { $('lock').style.display = 'none'; pro.buf = ''; pro.tries = 0; },
+  press: function (k) {
+    if (pro.buf.length >= 4) return;
+    if (Date.now() < pro.until) { pro.say('Too many tries. Wait ' + Math.ceil((pro.until - Date.now()) / 1000) + ' s'); return; }
+    pro.buf += k; pro.dots();
+    if (pro.buf.length === 4) setTimeout(pro.submit, 120);
+  },
+  submit: async function () {
+    var h = await pro.hash(pro.buf), m = pro.mode;
+    if (m === 'unlock' || m === 'old') {
+      if (h === pro.pin) {
+        pro.tries = 0;
+        if (m === 'unlock') { pro.unlockHide(); return; }
+        if (pro.after === 'remove') { pro.pin = ''; await kvSet('pin', ''); pro.unlockHide(); pro.renderSec(); pro.refresh(); return; }
+        pro.mode = 'new'; pro.buf = ''; pro.say(); pro.dots(); return;
+      }
+      pro.tries++; pro.buf = ''; pro.dots();
+      if (pro.tries >= 5) { pro.until = Date.now() + 30000; pro.tries = 0; pro.say('Too many tries. Wait 30 s'); }
+      else pro.say('Wrong PIN. Try again');
+      return;
+    }
+    if (m === 'new') { pro.tmp = pro.buf; pro.buf = ''; pro.mode = 'confirm'; pro.say(); pro.dots(); return; }
+    if (m === 'confirm') {
+      if (pro.buf === pro.tmp) { pro.pin = h; await kvSet('pin', h); pro.unlockHide(); pro.renderSec(); pro.refresh(); }
+      else { pro.mode = 'new'; pro.buf = ''; pro.tmp = ''; pro.say("PINs did not match. Start again"); pro.dots(); }
+    }
+  }
+};
+
+/* ---- tab switching (replaces the old tab bar) ---- */
+ui.tab = function (w) {
+  var pages = { H: 'pgHome', E: 'pgEnter', R: 'pgRep', C: 'pgCust', M: 'pgMed', Y: 'pgYear', Z: 'pgClose', X: 'pgMore', L: 'pgLog', S: 'pgSec' };
+  Object.keys(pages).forEach(function (k) { $(pages[k]).style.display = k === w ? 'block' : 'none'; });
+  var navOf = { H: 'H', E: 'E', R: 'R', C: 'C' };
+  ['H', 'E', 'R', 'C', 'X'].forEach(function (k) { $('tab' + k).className = (navOf[w] || 'X') === k ? 'on' : ''; });
+  pro.cur = w;
+  if (w === 'H') pro.renderHome();
+  if (w === 'Z') { pro.clDate = pro.clDate || ymd(new Date()); pro.renderClose(); }
+  if (w === 'L') pro.loadLog();
+  if (w === 'S') pro.renderSec();
+  if (w === 'Y') ui.loadYears();
+  if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
+  if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
+  if (w === 'M') ui.loadMed();
+  window.scrollTo(0, 0);
+};
+
+/* ---- header status ---- */
+ui.setStat = function () {
+  var w = ui.waiting(), conn = navigator.onLine, a = pro.attention();
+  var c = a ? 'attn' : !conn ? 'off' : busy ? 'busy' : w ? 'wait' : 'ok';
+  var t = a ? a + ' to fix' : busy ? 'Syncing' : !conn ? 'Offline' : w ? w + ' waiting' : 'Saved';
+  $('stat').innerHTML = '<i class="dot ' + c + '"></i>' + t;
+};
+var _renderAll = ui.renderAll;
+ui.renderAll = function () { _renderAll.apply(ui, arguments); pro.refresh(); };
+
+/* ---- branded print / PDF ---- */
+ui.printHtml = function (title, html, sub) {
+  var w = window.open('', '_blank');
+  if (!w) { show('Allow pop-ups, then try again.', 'err'); return; }
+  var b = pro.brand();
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(b.name + ' - ' + title) + '</title><style>' +
+    'body{font-family:Arial,Helvetica,sans-serif;font-size:12px;margin:0;color:#14231b}.pg{padding:18px 22px}' +
+    '.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #1f6140;padding-bottom:10px;margin-bottom:12px}' +
+    '.hd .lg{width:44px;height:44px;border-radius:12px;background:#1f6140;display:grid;place-items:center}' +
+    '.hd h1{margin:0;font-size:20px;color:#1f6140}.hd small{color:#5d7366}.ttl{font-size:16px;font-weight:700;margin:0}.sub{color:#5d7366;margin:2px 0 10px}' +
+    'h4{margin:16px 0 6px;color:#1f6140;font-size:12px;text-transform:uppercase;letter-spacing:.05em}' +
+    'table{border-collapse:collapse;width:100%;margin-bottom:8px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #c9d6ce;padding:5px 7px;text-align:left}th{background:#e8f1ec}' +
+    '.cards{display:flex;flex-wrap:wrap;gap:6px}.card{border:1px solid #c9d6ce;padding:6px 10px;border-radius:8px;min-width:120px}.card small{display:block;color:#5d7366;font-size:10px}' +
+    '.who{border:1px solid #c9d6ce;border-radius:8px;padding:8px 10px;margin-bottom:8px}.pos{color:#1f6140}.neg{color:#c0392b}' +
+    '.sig{display:flex;justify-content:space-between;margin-top:46px}.sig div{border-top:1px solid #444;width:44%;padding-top:4px;text-align:center;color:#555}' +
+    '.ft{margin-top:18px;border-top:1px solid #c9d6ce;padding-top:6px;color:#7a8c82;font-size:10px;display:flex;justify-content:space-between}' +
+    'button,.wa,.save,.sm,.refresh{display:none}@page{size:A4;margin:12mm}</style></head><body><div class="pg">' +
+    '<div class="hd"><div class="lg">' + pro.logoSvg('#fff', 26) + '</div><div><h1>' + esc(b.name) + '</h1><small>' + (b.phone ? 'Phone: ' + esc(b.phone) : 'Dairy farm records') + '</small></div></div>' +
+    '<p class="ttl">' + esc(title) + '</p><p class="sub">' + esc(sub || '') + '</p>' + html +
+    '<div class="ft"><span>Printed ' + new Date().toLocaleString() + (CFG && CFG.name ? ' by ' + esc(CFG.name) : '') + '</span><span>' + esc(b.name) + '</span></div></div></body></html>');
+  w.document.close(); w.focus();
+  setTimeout(function () { w.print(); }, 450);
+};
+ui.exportPDF = function () {
+  if (!$('rep').innerHTML) { show('Open a report first.', 'err'); return; }
+  ui.printHtml('Farm report', $('rep').innerHTML, fd($('rf').value) + ' to ' + fd($('rt').value));
+};
+ui.exportCustomerPDF = function () {
+  var S = ST;
+  if (!S || !$('csel').value) { show('Select a customer first.', 'err'); return; }
+  var html = '<div class="who"><b>Bill to:</b> ' + esc(S.name) + (S.phone ? '<br>Phone: ' + esc(S.phone) : '') + (S.address ? '<br>Address: ' + esc(S.address) : '') + '</div>' +
+    '<table style="width:60%;margin-left:auto"><tr><td>Previous balance</td><td>Rs ' + fmt(S.prev) + '</td></tr>' +
+    '<tr><td>Morning milk</td><td>' + S.ml.toFixed(1) + ' L</td></tr><tr><td>Evening milk</td><td>' + S.el.toFixed(1) + ' L</td></tr>' +
+    '<tr><td>Total milk</td><td>' + S.litres.toFixed(1) + ' L</td></tr><tr><td>Billed this period</td><td>Rs ' + fmt(S.billed) + '</td></tr>' +
+    '<tr><td>Received</td><td>Rs ' + fmt(S.received) + '</td></tr>' +
+    '<tr><td><b>Balance due</b></td><td><b class="' + (S.due > 0 ? 'neg' : 'pos') + '">Rs ' + fmt(S.due) + '</b></td></tr></table>' +
+    '<h4>Details</h4><table><tr><th>Date</th><th>Detail</th><th>Bill</th><th>Paid</th><th>Balance</th></tr>' +
+    S.rows.map(function (r) { return '<tr><td>' + esc(r.d) + '</td><td>' + esc(r.desc) + '</td><td>' + (r.bill ? fmt(r.bill) : '') + '</td><td>' + (r.pay ? fmt(r.pay) : '') + '</td><td>' + fmt(r.bal) + '</td></tr>'; }).join('') + '</table>' +
+    '<div class="sig"><div>Customer signature</div><div>' + esc(pro.brand().name) + '</div></div>';
+  ui.printHtml('Statement of account', html, S.name + ' | ' + fd(S.from) + ' to ' + fd(S.to));
+};
+
+/* ---- auto-lock after 2 minutes away ---- */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { pro.hiddenAt = Date.now(); return; }
+  if (pro.pin && pro.hiddenAt && Date.now() - pro.hiddenAt > 120000 && $('lock').style.display !== 'flex') pro.lock('unlock');
+});
+$('tabH').onclick = function () { ui.tab('H'); };
+$('tabX').onclick = function () { ui.tab('X'); };
+var _openApp = ui.openApp;
+ui.openApp = function () { _openApp.apply(ui, arguments); pro.applyBrand(); ui.tab('H'); };
+
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
   if (mode === 'memory') {
@@ -2074,12 +2638,14 @@ initStore().then(function (mode) {
   } else if (mode === 'local') {
     banner('Using basic storage. Data is saved, but the app can store less than with full storage.');
   }
-  return Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue')]);
+  return Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue'), kvGet('pin')]);
 }).then(function (v) {
   CFG = v[0] || null;
   D = v[1] || EMPTY;
   Q = v[2] || [];
+  pro.pin = v[3] || '';
   if (!CFG || !CFG.name) { ui.showSetup(); return; }
+  if (pro.pin) pro.lock('unlock');
   ui.openApp();
   backend.sync();
 }).catch(function (e) {
@@ -2112,8 +2678,6 @@ $('s_show').onclick = function () {
 $('tabE').onclick = function () { ui.tab('E'); };
 $('tabR').onclick = function () { ui.tab('R'); };
 $('tabC').onclick = function () { ui.tab('C'); };
-$('tabM').onclick = function () { ui.tab('M'); };
-$('tabY').onclick = function () { ui.tab('Y'); };
 $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
 $('medSave').onclick = ui.saveMedicineDirect;
