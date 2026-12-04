@@ -527,6 +527,9 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
   <p id="lockMsg"></p>
   <div class="pdots" id="pdots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
+  <button id="fpBtn" style="display:none;margin-top:14px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:12px 22px;font-size:16px;font-weight:700" onclick="pro7.scan()">&#128070; Use fingerprint</button>
+  <button id="forgotBtn" style="display:none;margin-top:10px;background:none;border:0;color:#fff;text-decoration:underline;opacity:.85;font-size:14px" onclick="pro7.forgot()">Forgot PIN?</button>
+  <div id="forgotMsg" style="margin:8px 24px 0;text-align:center;font-size:13px;opacity:.9;min-height:18px"></div>
 </div>
 
 <script>
@@ -3898,6 +3901,108 @@ pro6.applyRole = function () {
 };
 var _applyBrand6 = pro.applyBrand;
 pro.applyBrand = function () { _applyBrand6.apply(pro, arguments); pro6.applyRole(); };
+
+/* ==================== PRO LAYER 7: fingerprint unlock, Home reminder, owner-approved PIN reset ==================== */
+var pro7 = { fp: '', can: false, poll: 0 };
+function b64e(buf) { var s = ''; new Uint8Array(buf).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s); }
+function b64d(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+
+pro7.ensure = function () { return pro7._p || (pro7._p = pro7.init()); };
+pro7.init = function () {
+  var ok = window.PublicKeyCredential && navigator.credentials && window.isSecureContext;
+  var p = ok && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() : Promise.resolve(false);
+  return Promise.all([p.catch(function () { return false; }), kvGet('fp')]).then(function (v) {
+    pro7.can = !!v[0]; pro7.fp = v[1] || '';
+    if (!pro.pin && pro7.fp) { pro7.fp = ''; kvSet('fp', ''); }
+  });
+};
+pro7.enroll = function () {
+  if (!pro.pin) { show('Set a PIN first. The PIN is the backup for your fingerprint.', 'err'); return; }
+  var c = CFG || {};
+  navigator.credentials.create({ publicKey: {
+    challenge: rnd(32), rp: { name: pro.brand().name },
+    user: { id: rnd(16), name: c.email || 'user', displayName: c.name || 'User' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000
+  } }).then(function (cr) {
+    pro7.fp = b64e(cr.rawId);
+    return kvSet('fp', pro7.fp);
+  }).then(function () { pro.renderSec(); pro.refresh(); show('Fingerprint is on. You can unlock with it next time.', 'ok'); })
+    .catch(function (e) { show('Fingerprint was not set up' + (e && e.name === 'NotAllowedError' ? ' (cancelled).' : '. This phone may not allow it here.'), 'err'); });
+};
+pro7.off = function () { pro7.fp = ''; kvSet('fp', '').then(function () { pro.renderSec(); pro.refresh(); }); };
+pro7.scan = function () {
+  if (!pro7.fp) return;
+  navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: b64d(pro7.fp) }], userVerification: 'required', timeout: 60000 } })
+    .then(function () { if (pro.mode === 'unlock') { pro.unlockHide(); $('forgotMsg').textContent = ''; } })
+    .catch(function () { pro.say('Fingerprint not recognised. Use your PIN.'); });
+};
+
+/* lock screen extras */
+var _lock7 = pro.lock;
+pro.lock = function (mode) {
+  _lock7.apply(pro, arguments);
+  var un = mode === 'unlock';
+  $('forgotBtn').style.display = un ? 'block' : 'none';
+  $('fpBtn').style.display = 'none';
+  if (!un) $('forgotMsg').textContent = '';
+  pro7.ensure().then(function () {
+    if (pro.mode !== 'unlock') return;
+    $('fpBtn').style.display = pro7.fp ? 'block' : 'none';
+    if (pro7.fp && !pro7.autoTried) { pro7.autoTried = true; setTimeout(pro7.scan, 250); }
+  });
+};
+var _unlockHide7 = pro.unlockHide;
+pro.unlockHide = function () { _unlockHide7.apply(pro, arguments); pro7.autoTried = false; clearInterval(pro7.poll); pro7.poll = 0; };
+
+/* Forgot PIN: owner approves in the Users tab */
+pro7.forgot = function () {
+  if (!CFG || !CFG.email) { $('forgotMsg').textContent = 'Not signed in. Ask the owner.'; return; }
+  if (!navigator.onLine) { $('forgotMsg').textContent = 'You need internet to ask the owner.'; return; }
+  pro7.ask(true);
+  if (!pro7.poll) pro7.poll = setInterval(function () { if ($('lock').style.display === 'flex') pro7.ask(false); }, 8000);
+};
+pro7.ask = function (first) {
+  backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'pinCheck', ask: !!first }) })
+    .then(function (d) {
+      if (d && d.ok && d.reset) {
+        pro.pin = ''; pro7.fp = '';
+        return Promise.all([kvSet('pin', ''), kvSet('fp', '')]).then(function () {
+          pro.unlockHide(); $('forgotMsg').textContent = ''; pro.refresh(); ui.tab('S');
+          show('The owner allowed a reset. Your PIN was removed. Set a new PIN now.', 'ok');
+        });
+      }
+      if (d && d.ok) $('forgotMsg').textContent = 'Request sent. The owner must choose "Allow" for you in the Users sheet. This checks by itself.';
+      else $('forgotMsg').textContent = (d && d.error) || 'Could not reach the owner.';
+    }).catch(function () { $('forgotMsg').textContent = 'No connection. Try again online.'; });
+};
+
+/* security page: fingerprint controls */
+var _renderSec7 = pro.renderSec;
+pro.renderSec = function () {
+  if (!pro.pin && pro7.fp) { pro7.fp = ''; kvSet('fp', ''); }
+  _renderSec7.apply(pro, arguments);
+  var h = '';
+  if (!pro7.can) h = '<div class="bulk-hint" style="margin-top:10px">Fingerprint unlock is not available on this phone or browser. The PIN still works.</div>';
+  else if (pro7.fp) h = '<div style="margin-top:12px"><b>Fingerprint is on</b> <button class="sm" style="margin-left:8px;padding:8px 12px" onclick="pro7.off()">Turn off</button></div>';
+  else if (pro.pin) h = '<button class="save" style="margin-top:12px" onclick="pro7.enroll()">Add fingerprint</button>';
+  else h = '<div class="bulk-hint" style="margin-top:10px">Set a PIN first, then you can add your fingerprint.</div>';
+  $('secBtns').insertAdjacentHTML('beforeend', h + '<div class="bulk-hint">Forgot your PIN? On the lock screen tap "Forgot PIN". The owner then allows a reset in the Users sheet.</div>');
+};
+
+/* Home reminder */
+var _renderHome7 = pro.renderHome;
+pro.renderHome = function () {
+  _renderHome7.apply(pro, arguments);
+  var box = $('pgHome'), hero = box && box.querySelector('.hero'), m = '';
+  if (!hero) return;
+  if (!pro.pin) m = '<div class="att" onclick="ui.tab(\'S\')">&#128274;<b>Protect this app: set a PIN' + (pro7.can ? ' and fingerprint' : '') + '</b><span>&rsaquo;</span></div>';
+  else if (pro7.can && !pro7.fp) m = '<div class="att" onclick="ui.tab(\'S\')">&#128070;<b>Add fingerprint for faster unlock</b><span>&rsaquo;</span></div>';
+  if (m) hero.insertAdjacentHTML('afterend', '<div style="margin-top:12px">' + m + '</div>');
+};
+var _openApp7 = ui.openApp;
+ui.openApp = function () { _openApp7.call(ui); pro7.ensure().then(function () { if (pro.cur === 'H') pro.renderHome(); }); };
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
